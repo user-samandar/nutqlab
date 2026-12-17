@@ -6,7 +6,7 @@ herself with hints written in Uzbek. Every error is explained by the difference
 between the two languages, turned into a personal drill, and tracked over time.
 
 The error taxonomy, explanations, cards and exercises are written by
-the project's author, Rayhona. Software by Samandar Karimov (Alpaca Projects).
+the project's author, Rayhona. Software by Samandar Karimov (Alpaca Lab).
 
 ## Status
 
