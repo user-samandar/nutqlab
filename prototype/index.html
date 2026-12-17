@@ -237,7 +237,7 @@ main{padding:40px 48px 80px;max-width:1080px;width:100%;min-width:0}
       <a href="#pilot" data-v="pilot">Pilot hisoboti</a>
       <a href="#tadqiqot" data-v="tadqiqot">Tadqiqot</a>
     </nav>
-    <div class="who"><b>Dilnoza</b><span id="stars"></span></div>
+    <div class="who"><b>Rayhona</b><span id="stars"></span></div>
   </aside>
   <main id="view" tabindex="-1"></main>
 </div>
@@ -429,7 +429,7 @@ function fixedCount(){ return S.errs.filter(function(e){return e.status==="fixed
 var V = {};
 V.home = function(){
   var total=PATH.filter(function(n){return n.key;}).length, got=PATH.filter(function(n){return n.key&&S.done[n.key];}).length;
-  return '<div class="head"><span class="sample">Namuna ma\'lumotlar</span><h1 style="margin-top:10px">Salom, Dilnoza</h1>'+
+  return '<div class="head"><span class="sample">Namuna ma\'lumotlar</span><h1 style="margin-top:10px">Salom, Rayhona</h1>'+
   '<p class="lede">O\'quv yo\'lida '+total+' ta bekatdan '+got+' tasi o\'tilgan. Navbatdagi bekatni bosing yoki yangi matn yozing.</p></div>'+
   '<div class="home-grid"><section class="sheet pathbox"><h2>O\'quv yo\'li</h2><p class="sub">Har bir bekat bitta xato turi. Savollarning kamida 75 foiziga to\'g\'ri javob bersangiz, keyingisi ochiladi.</p>'+pathHTML()+'</section>'+
   '<div class="side"><section class="sheet next"><div><h2>Yangi matn yozish</h2>'+
