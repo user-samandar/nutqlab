@@ -751,6 +751,152 @@
    ],
    "answer": "поеду",
    "status": "draft"
+  },
+  {
+   "id": "koprik-61",
+   "category": "koprik",
+   "level": "A1",
+   "prompt": "___ двадцать лет.",
+   "options": [
+    "Я",
+    "Мне",
+    "Меня"
+   ],
+   "answer": "Мне",
+   "status": "draft"
+  },
+  {
+   "id": "koprik-62",
+   "category": "koprik",
+   "level": "A1",
+   "prompt": "___ есть брат.",
+   "options": [
+    "Я",
+    "У меня",
+    "Мой"
+   ],
+   "answer": "У меня",
+   "status": "draft"
+  },
+  {
+   "id": "koprik-63",
+   "category": "koprik",
+   "level": "A1",
+   "prompt": "Дети играют ___ футбол.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "в",
+   "status": "draft"
+  },
+  {
+   "id": "koprik-64",
+   "category": "koprik",
+   "level": "A2",
+   "prompt": "Я ___ плавать.",
+   "options": [
+    "знаю",
+    "умею"
+   ],
+   "answer": "умею",
+   "status": "draft"
+  },
+  {
+   "id": "koprik-65",
+   "category": "koprik",
+   "level": "A2",
+   "prompt": "Говори громче, я тебя не ___.",
+   "options": [
+    "слушаю",
+    "слышу"
+   ],
+   "answer": "слышу",
+   "status": "draft"
+  },
+  {
+   "id": "koprik-66",
+   "category": "koprik",
+   "level": "A2",
+   "prompt": "Вчера я ___ твоего брата в городе.",
+   "options": [
+    "смотрел",
+    "видел"
+   ],
+   "answer": "видел",
+   "status": "draft"
+  },
+  {
+   "id": "koprik-67",
+   "category": "koprik",
+   "level": "A2",
+   "prompt": "___ стакан на стол, пожалуйста.",
+   "options": [
+    "Положи",
+    "Поставь"
+   ],
+   "answer": "Поставь",
+   "status": "draft"
+  },
+  {
+   "id": "koprik-68",
+   "category": "koprik",
+   "level": "A2",
+   "prompt": "Я ___ русский язык два года.",
+   "options": [
+    "учу",
+    "учусь"
+   ],
+   "answer": "учу",
+   "status": "draft"
+  },
+  {
+   "id": "koprik-69",
+   "category": "koprik",
+   "level": "B1",
+   "prompt": "Она ___ в университете на филолога.",
+   "options": [
+    "учит",
+    "учится"
+   ],
+   "answer": "учится",
+   "status": "draft"
+  },
+  {
+   "id": "koprik-70",
+   "category": "koprik",
+   "level": "B1",
+   "prompt": "Я давно ___ этого человека.",
+   "options": [
+    "знаю",
+    "умею"
+   ],
+   "answer": "знаю",
+   "status": "draft"
+  },
+  {
+   "id": "koprik-71",
+   "category": "koprik",
+   "level": "B1",
+   "prompt": "Вечером мы ___ новый фильм.",
+   "options": [
+    "смотрели",
+    "видели"
+   ],
+   "answer": "смотрели",
+   "status": "draft"
+  },
+  {
+   "id": "koprik-72",
+   "category": "koprik",
+   "level": "B1",
+   "prompt": "Каждый вечер она ___ музыку.",
+   "options": [
+    "слушает",
+    "слышит"
+   ],
+   "answer": "слушает",
+   "status": "draft"
   }
  ]
 }
