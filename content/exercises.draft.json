@@ -1,0 +1,756 @@
+{
+ "_note": "DRAFT item bank written by the developer with AI help. Every item needs the author's review before students see it as approved content.",
+ "items": [
+  {
+   "id": "rod-01",
+   "category": "rod",
+   "level": "A1",
+   "prompt": "Это ___ книга.",
+   "options": [
+    "мой",
+    "моя",
+    "моё"
+   ],
+   "answer": "моя",
+   "status": "draft"
+  },
+  {
+   "id": "rod-02",
+   "category": "rod",
+   "level": "A1",
+   "prompt": "Это ___ окно.",
+   "options": [
+    "мой",
+    "моя",
+    "моё"
+   ],
+   "answer": "моё",
+   "status": "draft"
+  },
+  {
+   "id": "rod-03",
+   "category": "rod",
+   "level": "A1",
+   "prompt": "Это ___ брат.",
+   "options": [
+    "мой",
+    "моя",
+    "моё"
+   ],
+   "answer": "мой",
+   "status": "draft"
+  },
+  {
+   "id": "rod-04",
+   "category": "rod",
+   "level": "A1",
+   "prompt": "У меня ___ сестра.",
+   "options": [
+    "старший",
+    "старшая",
+    "старшее"
+   ],
+   "answer": "старшая",
+   "status": "draft"
+  },
+  {
+   "id": "rod-05",
+   "category": "rod",
+   "level": "A1",
+   "prompt": "Вот ___ письмо.",
+   "options": [
+    "новый",
+    "новая",
+    "новое"
+   ],
+   "answer": "новое",
+   "status": "draft"
+  },
+  {
+   "id": "rod-06",
+   "category": "rod",
+   "level": "A2",
+   "prompt": "Моя мама вчера ___ плов.",
+   "options": [
+    "готовил",
+    "готовила",
+    "готовило"
+   ],
+   "answer": "готовила",
+   "status": "draft"
+  },
+  {
+   "id": "rod-07",
+   "category": "rod",
+   "level": "A2",
+   "prompt": "Дедушка ___ в саду.",
+   "options": [
+    "работал",
+    "работала",
+    "работало"
+   ],
+   "answer": "работал",
+   "status": "draft"
+  },
+  {
+   "id": "rod-08",
+   "category": "rod",
+   "level": "A2",
+   "prompt": "Мой папа очень ___.",
+   "options": [
+    "добрый",
+    "добрая",
+    "доброе"
+   ],
+   "answer": "добрый",
+   "status": "draft"
+  },
+  {
+   "id": "rod-09",
+   "category": "rod",
+   "level": "B1",
+   "prompt": "Тетрадь ___ на столе.",
+   "options": [
+    "лежал",
+    "лежала",
+    "лежало"
+   ],
+   "answer": "лежала",
+   "status": "draft"
+  },
+  {
+   "id": "rod-10",
+   "category": "rod",
+   "level": "B1",
+   "prompt": "Это был очень ___ день.",
+   "options": [
+    "трудный",
+    "трудная",
+    "трудное"
+   ],
+   "answer": "трудный",
+   "status": "draft"
+  },
+  {
+   "id": "predlog-11",
+   "category": "predlog",
+   "level": "A1",
+   "prompt": "Мы учимся ___ университете.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "в",
+   "status": "draft"
+  },
+  {
+   "id": "predlog-12",
+   "category": "predlog",
+   "level": "A1",
+   "prompt": "Папа работает ___ заводе.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "на",
+   "status": "draft"
+  },
+  {
+   "id": "predlog-13",
+   "category": "predlog",
+   "level": "A1",
+   "prompt": "Книга лежит ___ столе.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "на",
+   "status": "draft"
+  },
+  {
+   "id": "predlog-14",
+   "category": "predlog",
+   "level": "A1",
+   "prompt": "Молоко стоит ___ холодильнике.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "в",
+   "status": "draft"
+  },
+  {
+   "id": "predlog-15",
+   "category": "predlog",
+   "level": "A2",
+   "prompt": "Вечером мы были ___ концерте.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "на",
+   "status": "draft"
+  },
+  {
+   "id": "predlog-16",
+   "category": "predlog",
+   "level": "A2",
+   "prompt": "Сестра сейчас ___ уроке.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "на",
+   "status": "draft"
+  },
+  {
+   "id": "predlog-17",
+   "category": "predlog",
+   "level": "A2",
+   "prompt": "Они живут ___ Ташкенте.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "в",
+   "status": "draft"
+  },
+  {
+   "id": "predlog-18",
+   "category": "predlog",
+   "level": "A2",
+   "prompt": "Мы встретились ___ вокзале.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "на",
+   "status": "draft"
+  },
+  {
+   "id": "predlog-19",
+   "category": "predlog",
+   "level": "B1",
+   "prompt": "Летом мы отдыхали ___ Кавказе.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "на",
+   "status": "draft"
+  },
+  {
+   "id": "predlog-20",
+   "category": "predlog",
+   "level": "B1",
+   "prompt": "Брат учится ___ первом курсе.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "на",
+   "status": "draft"
+  },
+  {
+   "id": "son-21",
+   "category": "son",
+   "level": "A1",
+   "prompt": "У меня два ___.",
+   "options": [
+    "брат",
+    "брата",
+    "братьев"
+   ],
+   "answer": "брата",
+   "status": "draft"
+  },
+  {
+   "id": "son-22",
+   "category": "son",
+   "level": "A1",
+   "prompt": "У неё три ___.",
+   "options": [
+    "сестра",
+    "сестры",
+    "сестёр"
+   ],
+   "answer": "сестры",
+   "status": "draft"
+  },
+  {
+   "id": "son-23",
+   "category": "son",
+   "level": "A1",
+   "prompt": "У нас один ___.",
+   "options": [
+    "урок",
+    "урока",
+    "уроков"
+   ],
+   "answer": "урок",
+   "status": "draft"
+  },
+  {
+   "id": "son-24",
+   "category": "son",
+   "level": "A2",
+   "prompt": "В группе пять ___.",
+   "options": [
+    "студент",
+    "студента",
+    "студентов"
+   ],
+   "answer": "студентов",
+   "status": "draft"
+  },
+  {
+   "id": "son-25",
+   "category": "son",
+   "level": "A2",
+   "prompt": "На столе четыре ___.",
+   "options": [
+    "книга",
+    "книги",
+    "книг"
+   ],
+   "answer": "книги",
+   "status": "draft"
+  },
+  {
+   "id": "son-26",
+   "category": "son",
+   "level": "A2",
+   "prompt": "Я купил десять ___.",
+   "options": [
+    "тетрадь",
+    "тетради",
+    "тетрадей"
+   ],
+   "answer": "тетрадей",
+   "status": "draft"
+  },
+  {
+   "id": "son-27",
+   "category": "son",
+   "level": "A2",
+   "prompt": "В неделе семь ___.",
+   "options": [
+    "день",
+    "дня",
+    "дней"
+   ],
+   "answer": "дней",
+   "status": "draft"
+  },
+  {
+   "id": "son-28",
+   "category": "son",
+   "level": "A2",
+   "prompt": "Мы ждали два ___.",
+   "options": [
+    "час",
+    "часа",
+    "часов"
+   ],
+   "answer": "часа",
+   "status": "draft"
+  },
+  {
+   "id": "son-29",
+   "category": "son",
+   "level": "B1",
+   "prompt": "В классе двадцать один ___.",
+   "options": [
+    "ученик",
+    "ученика",
+    "учеников"
+   ],
+   "answer": "ученик",
+   "status": "draft"
+  },
+  {
+   "id": "son-30",
+   "category": "son",
+   "level": "B1",
+   "prompt": "Ей двадцать два ___.",
+   "options": [
+    "год",
+    "года",
+    "лет"
+   ],
+   "answer": "года",
+   "status": "draft"
+  },
+  {
+   "id": "kelishik-31",
+   "category": "kelishik",
+   "level": "A1",
+   "prompt": "Утром я иду в ___.",
+   "options": [
+    "школа",
+    "школу",
+    "школе"
+   ],
+   "answer": "школу",
+   "status": "draft"
+  },
+  {
+   "id": "kelishik-32",
+   "category": "kelishik",
+   "level": "A1",
+   "prompt": "Сейчас я в ___.",
+   "options": [
+    "школа",
+    "школу",
+    "школе"
+   ],
+   "answer": "школе",
+   "status": "draft"
+  },
+  {
+   "id": "kelishik-33",
+   "category": "kelishik",
+   "level": "A2",
+   "prompt": "Вчера мы ходили в ___.",
+   "options": [
+    "музей",
+    "музее",
+    "музея"
+   ],
+   "answer": "музей",
+   "status": "draft"
+  },
+  {
+   "id": "kelishik-34",
+   "category": "kelishik",
+   "level": "A2",
+   "prompt": "Дети играют в ___.",
+   "options": [
+    "парк",
+    "парке",
+    "парка"
+   ],
+   "answer": "парке",
+   "status": "draft"
+  },
+  {
+   "id": "kelishik-35",
+   "category": "kelishik",
+   "level": "A2",
+   "prompt": "Положи книгу на ___.",
+   "options": [
+    "стол",
+    "столе",
+    "стола"
+   ],
+   "answer": "стол",
+   "status": "draft"
+  },
+  {
+   "id": "kelishik-36",
+   "category": "kelishik",
+   "level": "A2",
+   "prompt": "Книга лежит на ___.",
+   "options": [
+    "стол",
+    "столе",
+    "стола"
+   ],
+   "answer": "столе",
+   "status": "draft"
+  },
+  {
+   "id": "kelishik-37",
+   "category": "kelishik",
+   "level": "A2",
+   "prompt": "Летом мы поедем в ___.",
+   "options": [
+    "Бухара",
+    "Бухару",
+    "Бухаре"
+   ],
+   "answer": "Бухару",
+   "status": "draft"
+  },
+  {
+   "id": "kelishik-38",
+   "category": "kelishik",
+   "level": "A2",
+   "prompt": "Моя тётя живёт в ___.",
+   "options": [
+    "Бухара",
+    "Бухару",
+    "Бухаре"
+   ],
+   "answer": "Бухаре",
+   "status": "draft"
+  },
+  {
+   "id": "kelishik-39",
+   "category": "kelishik",
+   "level": "B1",
+   "prompt": "Он вернулся на ___.",
+   "options": [
+    "родина",
+    "родину",
+    "родине"
+   ],
+   "answer": "родину",
+   "status": "draft"
+  },
+  {
+   "id": "kelishik-40",
+   "category": "kelishik",
+   "level": "B1",
+   "prompt": "Я отнёс документы в ___.",
+   "options": [
+    "деканат",
+    "деканате",
+    "деканата"
+   ],
+   "answer": "деканат",
+   "status": "draft"
+  },
+  {
+   "id": "vid-41",
+   "category": "vid",
+   "level": "A2",
+   "prompt": "Раньше она часто ___ письма.",
+   "options": [
+    "писала",
+    "написала"
+   ],
+   "answer": "писала",
+   "status": "draft"
+  },
+  {
+   "id": "vid-42",
+   "category": "vid",
+   "level": "A2",
+   "prompt": "Вчера я наконец ___ эту книгу.",
+   "options": [
+    "читал",
+    "прочитал"
+   ],
+   "answer": "прочитал",
+   "status": "draft"
+  },
+  {
+   "id": "vid-43",
+   "category": "vid",
+   "level": "A2",
+   "prompt": "Каждое утро он ___ чай.",
+   "options": [
+    "пил",
+    "выпил"
+   ],
+   "answer": "пил",
+   "status": "draft"
+  },
+  {
+   "id": "vid-44",
+   "category": "vid",
+   "level": "A2",
+   "prompt": "Я уже ___ домашнее задание, можно гулять.",
+   "options": [
+    "делал",
+    "сделал"
+   ],
+   "answer": "сделал",
+   "status": "draft"
+  },
+  {
+   "id": "vid-45",
+   "category": "vid",
+   "level": "A2",
+   "prompt": "Мы ___ фильм два часа.",
+   "options": [
+    "смотрели",
+    "посмотрели"
+   ],
+   "answer": "смотрели",
+   "status": "draft"
+  },
+  {
+   "id": "vid-46",
+   "category": "vid",
+   "level": "B1",
+   "prompt": "Завтра я обязательно ___ тебе.",
+   "options": [
+    "буду звонить",
+    "позвоню"
+   ],
+   "answer": "позвоню",
+   "status": "draft"
+  },
+  {
+   "id": "vid-47",
+   "category": "vid",
+   "level": "B1",
+   "prompt": "Когда я ___ ужин, позвонил брат.",
+   "options": [
+    "готовила",
+    "приготовила"
+   ],
+   "answer": "готовила",
+   "status": "draft"
+  },
+  {
+   "id": "vid-48",
+   "category": "vid",
+   "level": "B1",
+   "prompt": "Не ___ окно, на улице холодно.",
+   "options": [
+    "открывай",
+    "открой"
+   ],
+   "answer": "открывай",
+   "status": "draft"
+  },
+  {
+   "id": "vid-49",
+   "category": "vid",
+   "level": "B1",
+   "prompt": "Она ___ экзамен и поступила в университет.",
+   "options": [
+    "сдавала",
+    "сдала"
+   ],
+   "answer": "сдала",
+   "status": "draft"
+  },
+  {
+   "id": "vid-50",
+   "category": "vid",
+   "level": "B1",
+   "prompt": "В детстве мы каждое лето ___ к бабушке.",
+   "options": [
+    "ездили",
+    "съездили"
+   ],
+   "answer": "ездили",
+   "status": "draft"
+  },
+  {
+   "id": "harakat-51",
+   "category": "harakat",
+   "level": "A1",
+   "prompt": "Летом мы ___ в Бухару на машине.",
+   "options": [
+    "идём",
+    "едем"
+   ],
+   "answer": "едем",
+   "status": "draft"
+  },
+  {
+   "id": "harakat-52",
+   "category": "harakat",
+   "level": "A1",
+   "prompt": "Я ___ в магазин пешком.",
+   "options": [
+    "иду",
+    "еду"
+   ],
+   "answer": "иду",
+   "status": "draft"
+  },
+  {
+   "id": "harakat-53",
+   "category": "harakat",
+   "level": "A2",
+   "prompt": "Каждый день я ___ в университет на автобусе.",
+   "options": [
+    "хожу",
+    "езжу"
+   ],
+   "answer": "езжу",
+   "status": "draft"
+  },
+  {
+   "id": "harakat-54",
+   "category": "harakat",
+   "level": "A2",
+   "prompt": "Вчера мы ___ в театр.",
+   "options": [
+    "ходили",
+    "шли"
+   ],
+   "answer": "ходили",
+   "status": "draft"
+  },
+  {
+   "id": "harakat-55",
+   "category": "harakat",
+   "level": "A2",
+   "prompt": "Посмотри, вон ___ наш преподаватель.",
+   "options": [
+    "идёт",
+    "ходит"
+   ],
+   "answer": "идёт",
+   "status": "draft"
+  },
+  {
+   "id": "harakat-56",
+   "category": "harakat",
+   "level": "A2",
+   "prompt": "Самолёт ___ в Москву три часа.",
+   "options": [
+    "летит",
+    "идёт",
+    "едет"
+   ],
+   "answer": "летит",
+   "status": "draft"
+  },
+  {
+   "id": "harakat-57",
+   "category": "harakat",
+   "level": "B1",
+   "prompt": "Ребёнок уже ___.",
+   "options": [
+    "идёт",
+    "ходит"
+   ],
+   "answer": "ходит",
+   "status": "draft"
+  },
+  {
+   "id": "harakat-58",
+   "category": "harakat",
+   "level": "B1",
+   "prompt": "Мы ___ в Самарканд поздно вечером и сразу легли спать.",
+   "options": [
+    "приехали",
+    "уехали"
+   ],
+   "answer": "приехали",
+   "status": "draft"
+  },
+  {
+   "id": "harakat-59",
+   "category": "harakat",
+   "level": "B1",
+   "prompt": "Мама ___ сумку в руке.",
+   "options": [
+    "несёт",
+    "везёт"
+   ],
+   "answer": "несёт",
+   "status": "draft"
+  },
+  {
+   "id": "harakat-60",
+   "category": "harakat",
+   "level": "B1",
+   "prompt": "Завтра я ___ в Самарканд на поезде.",
+   "options": [
+    "пойду",
+    "поеду"
+   ],
+   "answer": "поеду",
+   "status": "draft"
+  }
+ ]
+}

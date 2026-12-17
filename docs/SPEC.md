@@ -59,7 +59,23 @@ author. Every error has a "this feedback is wrong" control.
 - Keys only in Vercel environment variables; per-user rate limit on analysis;
   database backups on; server logs without text bodies.
 
-## 6. Open questions
+## 6. Item bank, stars and level estimate
+
+- **Item bank.** `content/exercises.draft.json` holds closed questions tagged by
+  category and level (A1, A2, B1). Items are drafted with AI help and carry
+  `status: draft` until the author approves them; only approved items count
+  as authored content. Target: 20 or more approved items per category.
+- **Stars.** One star per correct drill answer. In Nutq doktori a self-made
+  correction earns 3 stars with no hint on the first try, 2 with one hint or
+  one wrong try, 1 otherwise, and none if the answer was revealed. Stars
+  reward correcting, not time spent; there are no streak penalties.
+- **Level estimate.** A level is passed when at least 3 items at that level
+  were answered and 75% or more were right, lower levels included. It is shown
+  as an estimate of written grammar only, never as a full language level:
+  that needs a calibrated exam such as TORFL (ТРКИ). B2 needs its own items;
+  C1 and C2 are out of scope because the taxonomy covers A1 to B1 phenomena.
+
+## 7. Open questions
 
 | Question | Owner |
 |---|---|
@@ -69,7 +85,7 @@ author. Every error has a "this feedback is wrong" control.
 | Which LLM API, and who pays | Samandar |
 | Exact submission date and required documents | Rayhona |
 
-## 7. Next tasks
+## 8. Next tasks
 
 1. Scaffold the Next.js app and port the prototype's five screens.
 2. Create the Supabase project and apply `supabase/schema.sql`.

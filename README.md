@@ -17,6 +17,7 @@ the project's author, Rayhona. Software by Samandar Karimov (Alpaca Projects).
 | Database schema (`supabase/schema.sql`) | First version, not yet applied |
 | Next.js app | Not started |
 | Taxonomy and cards (`content/`) | Placeholder, waiting for the author's version |
+| Item bank (`content/exercises.draft.json`) | 60 draft questions, not yet reviewed by the author |
 
 Open `prototype/index.html` in a browser to try the flow. It has no backend and
 no AI: a small rule list recognises the six errors in the sample text.
