@@ -1,0 +1,11 @@
+{
+  "_note": "PLACEHOLDER written by the developer so the prototype has data. To be replaced by the author's taxonomy (about 15 categories). Do not treat the wording as final.",
+  "categories": [
+    {"id": "rod", "name_uz": "Rod moslashuvi", "wrong": "Это мой сестра.", "right": "Это моя сестра."},
+    {"id": "predlog", "name_uz": "Predlog tanlash", "wrong": "Она учится на школе.", "right": "Она учится в школе."},
+    {"id": "son", "name_uz": "Sondan keyingi ot", "wrong": "У меня есть два брат.", "right": "У меня есть два брата."},
+    {"id": "kelishik", "name_uz": "Yo'nalish va o'rin", "wrong": "Мы пошли в библиотеке.", "right": "Мы пошли в библиотеку."},
+    {"id": "vid", "name_uz": "Fe'l turi", "wrong": "Я каждый день прочитал книги.", "right": "Я каждый день читал книги."},
+    {"id": "harakat", "name_uz": "Harakat fe'llari", "wrong": "Завтра я иду в Самарканд на поезде.", "right": "Завтра я еду в Самарканд на поезде."}
+  ]
+}
