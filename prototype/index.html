@@ -51,8 +51,27 @@ main{padding:40px 48px 80px;max-width:1080px;width:100%}
 .sheet{background:var(--paper);border:1px solid var(--line);border-radius:4px}
 
 /* home */
-.home-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}
-.next{padding:28px;display:flex;gap:24px;align-items:center;justify-content:space-between}
+.home-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.next{padding:28px}
+.side{display:flex;flex-direction:column;gap:24px}
+.pathbox{padding:24px 24px 32px}
+.pathbox .sub{color:var(--muted);font-size:14px;margin:4px 0 20px;max-width:46ch}
+.path{position:relative;width:300px;max-width:100%;margin:0 auto}
+.path .line{position:absolute;left:0;top:0}
+.path .line path{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 11}
+.path .todo{stroke:var(--line)} .path .went{stroke:#C99A2E}
+.stop{position:absolute;width:64px;height:64px;border-radius:50%;border:3px solid var(--line);background:var(--paper);box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--line);font-family:var(--serif);font-size:22px;font-weight:600;color:var(--muted)}
+.stop.past{background:#EBCB6E;border-color:#B8862B;color:#3A2A08;box-shadow:0 0 0 4px var(--paper),0 0 0 5px #B8862B}
+.stop.cur{background:var(--bordo);border-color:var(--bordo);color:var(--paper);box-shadow:0 0 0 4px var(--paper),0 0 0 7px var(--bordo)}
+.stop.lock{cursor:not-allowed}
+.stop:not(.lock):hover{filter:brightness(1.08)}
+.stoplab{position:absolute;width:132px;font-size:14px;line-height:1.3}
+.stoplab b{display:block;font-weight:600}
+.stoplab span{color:var(--muted);font-size:13px}
+.stoplab.dim b{color:var(--muted);font-weight:500}
+.lvl-banner{position:absolute;left:0;right:0;text-align:center;font-family:var(--serif);font-weight:600;font-size:17px;background:var(--bordo-soft);color:var(--bordo);border-radius:6px;padding:8px}
+.prize{position:absolute;background:var(--paper);border-radius:8px}
+.prize.locked{filter:grayscale(1);opacity:.4}
 .deco{display:flex;align-items:flex-end;gap:6px;flex:none}
 .obj{display:block;flex:none}
 .stagebox{display:flex;gap:16px;align-items:center;margin-top:18px}
@@ -243,7 +262,8 @@ var TREND = {rod:[4,1],predlog:[3,2],son:[2,0],kelishik:[5,2],vid:[3,3],harakat:
 
 /* ---------- state ---------- */
 var S = {text:SAMPLE, mode:"write", errs:[], sel:-1, drill:0, picked:null, score:0, open:null,
-  stars:12, lvl:{A1:[5,6],A2:[4,6],B1:[1,4]}, session:[], gained:0};
+  stars:12, lvl:{A1:[5,6],A2:[4,6],B1:[1,4]}, session:[], gained:0,
+  done:{"rod-A1":1,"predlog-A1":1,"son-A1":1}, node:null};
 var hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(function(){ return S; });
 
@@ -281,7 +301,7 @@ function newSession(){
     var pool=[]; BANK.forEach(function(b,i){ if(b.l===L) pool.push(i); });
     for(var n=0;n<3;n++){ ids.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
   });
-  S.session=ids; S.drill=0; S.picked=null; S.gained=0;
+  S.session=ids; S.drill=0; S.picked=null; S.gained=0; S.node=null;
 }
 function estimate(){
   var res=null;
@@ -289,18 +309,58 @@ function estimate(){
   return res;
 }
 function stage(){ return Math.floor(S.stars/15)+1; }
+var PATH=(function(){
+  var out=[];
+  LV.forEach(function(L,li){
+    out.push({banner:L});
+    ORDER.forEach(function(k){
+      var items=[]; BANK.forEach(function(b,i){ if(b.c===k&&b.l===L) items.push(i); });
+      if(items.length) out.push({key:k+"-"+L,c:k,l:L,items:items});
+    });
+    out.push({prize:STAGE[li],l:L});
+  });
+  return out;
+})();
+function nodeByKey(k){ return PATH.filter(function(n){return n.key===k;})[0]; }
+function startNode(n){ S.session=n.items.slice(); S.node=n.key; S.drill=0; S.picked=null; S.gained=0; }
+function passed(){ return S.session.length>0 && S.gained/S.session.length>=0.75; }
+function pathHTML(){
+  var OFF=[0,30,44,30,0,-30,-44,-30], cx=80, y=0, z=0, pts=[], donePts=0, html="", open=true, num=0;
+  PATH.forEach(function(n,i){
+    if(n.banner){ html+='<div class="lvl-banner" style="top:'+y+'px">'+n.banner+' daraja</div>'; y+=64; return; }
+    var x=cx+OFF[z%8]; z++;
+    if(n.prize){
+      var got=open;
+      pts.push([x,y+36]); if(got) donePts=pts.length;
+      html+='<div class="prize'+(got?'':' locked')+'" style="left:'+(x-36)+'px;top:'+y+'px">'+obj(n.prize[0],72)+'</div>'+
+        '<div class="stoplab" style="left:'+(x+48)+'px;top:'+(y+16)+'px"><b>'+n.l+' sovg\'asi: '+n.prize[1]+'</b><span>'+(got?'Qo\'lga kiritildi':'Darajadagi barcha bekatlardan o\'ting')+'</span></div>';
+      y+=104; return;
+    }
+    num++;
+    var st=S.done[n.key]?"past":(open?"cur":"lock");
+    pts.push([x,y+32]); if(st!=="lock") donePts=pts.length;
+    html+='<button class="stop '+st+'" data-node="'+n.key+'" style="left:'+(x-32)+'px;top:'+y+'px"'+(st==="lock"?' disabled':'')+' aria-label="'+esc(CATS[n.c].name)+', '+n.l+(st==="past"?', o\'tilgan':st==="cur"?', navbatdagi':', yopiq')+'">'+(st==="past"?'✓':num)+'</button>'+
+      '<div class="stoplab'+(st==="lock"?' dim':'')+'" style="left:'+(x+48)+'px;top:'+(y+12)+'px"><b>'+esc(CATS[n.c].name)+'</b><span>'+(st==="past"?'O\'tilgan, takrorlash mumkin':st==="cur"?n.items.length+' ta savol, boshlang':n.items.length+' ta savol')+'</span></div>';
+    if(st==="cur") open=false;
+    y+=92;
+  });
+  function d(a){ var o=""; a.forEach(function(p,i){ if(!i){ o="M"+p[0]+" "+p[1]; return; } var q=a[i-1], m=(q[1]+p[1])/2; o+="C"+q[0]+" "+m+" "+p[0]+" "+m+" "+p[0]+" "+p[1]; }); return o; }
+  return '<div class="path" style="height:'+y+'px"><svg class="line" width="300" height="'+y+'" aria-hidden="true"><path class="todo" d="'+d(pts)+'"/><path class="went" d="'+d(pts.slice(0,donePts))+'"/></svg>'+html+'</div>';
+}
 function fixedCount(){ return S.errs.filter(function(e){return e.status==="fixed";}).length; }
 
 /* ---------- views ---------- */
 var V = {};
 V.home = function(){
+  var total=PATH.filter(function(n){return n.key;}).length, got=PATH.filter(function(n){return n.key&&S.done[n.key];}).length;
   return '<div class="head"><span class="sample">Namuna ma\'lumotlar</span><h1 style="margin-top:10px">Salom, Dilnoza</h1>'+
-  '<p class="lede">Oxirgi matningizda 5 ta xato bor edi, birinchisida esa 14 ta. Bugun yangi matn yozing yoki kechagi xatolar bo\'yicha mashq qiling.</p></div>'+
-  '<div class="home-grid"><section class="sheet next"><div><h2>Yangi matn yozish</h2>'+
-  '<p>Rus tilida 80–200 so\'zli matn yozing. Nutq doktori xatolarni belgilaydi, siz esa ularni maslahatlar yordamida o\'zingiz tuzatasiz.</p>'+
-  '<div class="row"><a class="btn" href="#doktor" style="text-decoration:none">Nutq doktorini ochish</a><a class="btn ghost" href="#mashqlar" style="text-decoration:none">9 ta savol kutmoqda</a></div></div><div class="deco">'+obj("choynak",116)+obj("piyola",78)+'</div></section>'+
-  '<section class="sheet facts"><div><span>Yozilgan matnlar</span><b>4</b></div><div><span>100 so\'zga xatolar</span><b>14 dan 5 gacha</b></div>'+
-  '<div><span>Eng ko\'p uchraydigan xato</span><b>Fe\'l turi</b></div><div><span>To\'liq bartaraf etilgan</span><b>Sondan keyingi ot</b></div></section></div>';
+  '<p class="lede">O\'quv yo\'lida '+total+' ta bekatdan '+got+' tasi o\'tilgan. Navbatdagi bekatni bosing yoki yangi matn yozing.</p></div>'+
+  '<div class="home-grid"><section class="sheet pathbox"><h2>O\'quv yo\'li</h2><p class="sub">Har bir bekat bitta xato turi. Savollarning kamida 75 foiziga to\'g\'ri javob bersangiz, keyingisi ochiladi.</p>'+pathHTML()+'</section>'+
+  '<div class="side"><section class="sheet next"><div><h2>Yangi matn yozish</h2>'+
+  '<p>Rus tilida 80–200 so\'zli matn yozing. Nutq doktori xatolarni belgilaydi, siz ularni o\'zingiz tuzatasiz.</p>'+
+  '<div class="row"><a class="btn" href="#doktor" style="text-decoration:none">Nutq doktorini ochish</a></div></div></section>'+
+  '<section class="sheet facts"><div><span>Yulduzlar</span><b>★ '+S.stars+'</b></div><div><span>Yozilgan matnlar</span><b>4</b></div><div><span>100 so\'zga xatolar</span><b>14 dan 5 gacha</b></div>'+
+  '<div><span>Eng ko\'p uchraydigan xato</span><b>Fe\'l turi</b></div></section></div></div>';
 };
 
 V.doktor = function(){
@@ -360,10 +420,16 @@ V.xatolar = function(){
 };
 
 V.mashqlar = function(){
-  var h='<div class="head"><span class="sample">Savollar bazasi: 60 ta qoralama savol, muallif tekshiruvidan o\'tmagan</span><h1 style="margin-top:10px">Mashqlar</h1><p class="lede">Har safar 9 ta savol: uchtadan A1, A2 va B1 darajasida. Har bir to\'g\'ri javob uchun bitta yulduz olasiz.</p></div>';
+  var h='<div class="head"><span class="sample">Savollar bazasi: 60 ta qoralama savol, muallif tekshiruvidan o\'tmagan</span><h1 style="margin-top:10px">Mashqlar</h1><p class="lede">'+(S.node?'Bekat: '+esc(CATS[nodeByKey(S.node).c].name)+', '+nodeByKey(S.node).l+'. Kamida 75 foiz to\'g\'ri javob bilan bekat o\'tiladi.':'Erkin mashq: 9 ta savol, uchtadan A1, A2 va B1 darajasida. Har bir to\'g\'ri javob uchun bitta yulduz olasiz.')+'</p></div>';
   if(!S.session.length) newSession();
   if(S.drill>=S.session.length){
     var est=estimate();
+    if(S.node){
+      var ok=passed();
+      return h+'<section class="sheet drill"><h2>'+(ok?'Bekat o\'tildi':'Bekat hali o\'tilmadi')+'</h2><p class="earn" style="margin-top:10px">★ +'+S.gained+' yulduz</p>'+
+        '<p style="margin:10px 0 20px">To\'g\'ri javoblar: '+S.gained+' / '+S.session.length+'. '+(ok?'Keyingi bekat ochildi.':'Bekatdan o\'tish uchun kamida 75 foiz kerak.')+'</p>'+
+        '<div class="row"><a class="btn" href="#home" style="text-decoration:none">O\'quv yo\'liga qaytish</a>'+(ok?'':'<button class="btn ghost" id="retry">Qayta urinish</button>')+'</div></section>';
+    }
     return h+'<section class="sheet drill">'+obj(stageObj()[0],72)+'<h2 style="margin-top:12px">Mashqlar tugadi</h2><p class="earn" style="margin-top:10px">★ +'+S.gained+' yulduz</p>'+
       '<p style="margin:10px 0 20px">'+(est?'Taxminiy grammatika darajangiz: <b>'+est+'</b>.':'Daraja hali aniqlanmagan: mashqlarni davom ettiring.')+' Jami '+S.stars+' yulduz, '+stage()+'-bosqich.</p>'+
       '<div class="row"><button class="btn" id="again">Yangi mashqlar</button><a class="btn ghost" href="#tarix" style="text-decoration:none">Darajani ko\'rish</a></div></section>';
@@ -448,7 +514,9 @@ view.addEventListener("click",function(ev){
   else if(t.id==="reveal"){ var e=S.errs[S.sel]; e.status="fixed"; e.answer=e.fix[0]; e.stars=0; render(); }
   else if(t.dataset.card){ S.open=t.dataset.card; location.hash="#xatolar"; }
   else if(t.dataset.o!==undefined && S.picked===null){ var it=BANK[S.session[S.drill]]; S.picked=t.dataset.o; S.lvl[it.l][1]++; if(S.picked===it.a){ S.lvl[it.l][0]++; S.stars++; S.gained++; } render("next"); }
-  else if(t.id==="next"){ S.drill++; S.picked=null; render(); }
+  else if(t.id==="next"){ S.drill++; S.picked=null; if(S.drill>=S.session.length && S.node && passed()) S.done[S.node]=1; render(); }
+  else if(t.id==="retry"){ startNode(nodeByKey(S.node)); render(); }
+  else if(t.dataset.node){ startNode(nodeByKey(t.dataset.node)); location.hash="#mashqlar"; }
   else if(t.id==="again"){ newSession(); render(); }
 });
 
