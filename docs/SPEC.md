@@ -65,8 +65,11 @@ author. Every error has a "this feedback is wrong" control.
   category and level (A1, A2, B1). Items are drafted with AI help and carry
   `status: draft` until the author approves them; only approved items count
   as authored content. Target: 20 or more approved items per category.
-- **Learning path.** The home page shows a path of stops, one per category
-  at each level, in order A1, A2, B1. A stop is passed with 75% or more
+- **Learning path.** The home page shows a path of ten stops per level, in
+  order A1, A2, B1: one per category, then stops by question type and a
+  level test. Question types: choose the word, judge a sentence, tap the
+  wrong word, build the sentence, type the correction. All five are
+  generated from the same bank item. A stop is passed with 75% or more
   right and unlocks the next; passed stops can be repeated. Finishing a level
   earns its object (piyola, choynak, do'ppi).
 - **Stars.** One star per correct drill answer. In Nutq doktori a self-made
