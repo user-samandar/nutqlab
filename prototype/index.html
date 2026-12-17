@@ -53,6 +53,7 @@ p{margin:0}
 .tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .words{margin:0}.words div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
 .words div:last-child{border-bottom:0}.words dt{font-family:var(--serif)}.words dd{margin:0;color:var(--muted);text-align:right}
+.menu-btn,.topstars{display:none}
 .who{margin-top:auto;padding:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 .who b{display:block;color:var(--ink);font-weight:600}
 main{padding:40px 48px 80px;max-width:1080px;width:100%;min-width:0}
@@ -195,13 +196,16 @@ main{padding:40px 48px 80px;max-width:1080px;width:100%;min-width:0}
 
 @media (max-width:860px){
   .app{grid-template-columns:1fr}
-  .rail{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;padding:6px;border-right:0;border-top:1px solid var(--line);z-index:5;gap:0}
-  .brand,.who,.deco{display:none}
-  .nav{flex-direction:row;flex:1;overflow-x:auto}
-  .navlab{display:none}
-  .nav a{white-space:nowrap;flex:none}
-  .nav a{padding:8px 6px;font-size:13px;text-align:center}
-  main{padding:24px 18px 96px}
+  .rail{position:sticky;top:0;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 12px;padding:10px 16px;border-right:0;border-bottom:1px solid var(--line);z-index:5;overflow:visible;max-height:100vh}
+  .brand{padding:0;font-size:22px;margin-right:auto}
+  .who,.deco{display:none}
+  .topstars{display:inline;font-size:14px;color:var(--muted)}
+  .menu-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 12px;font-weight:600}
+  .menu-btn i{display:block;width:16px;height:2px;background:currentColor;box-shadow:0 5px 0 currentColor,0 -5px 0 currentColor}
+  .nav{display:none;flex-basis:100%;padding:10px 0 4px;max-height:calc(100vh - 70px);overflow-y:auto}
+  .rail.open .nav{display:flex}
+  .nav a{padding:12px}
+  main{padding:24px 18px 48px}
   .home-grid,.desk,.pass,.card .body{grid-template-columns:1fr}
   .page{padding:22px 20px}
   .note{position:static}
@@ -219,7 +223,9 @@ main{padding:40px 48px 80px;max-width:1080px;width:100%;min-width:0}
 <div class="app">
   <aside class="rail">
     <div class="brand">Nutq<i>Lab</i></div>
-    <nav class="nav" aria-label="Bo'limlar">
+    <span class="topstars" id="stars2"></span>
+    <button class="menu-btn" id="menu" aria-expanded="false" aria-controls="nav"><i aria-hidden="true"></i>Menyu</button>
+    <nav class="nav" id="nav" aria-label="Bo'limlar">
       <a href="#home" data-v="home">Bosh sahifa</a>
       <a href="#doktor" data-v="doktor">Nutq doktori</a>
       <a href="#xatolar" data-v="xatolar">Xatolar bazasi</a>
@@ -628,10 +634,15 @@ function render(focus){
   var k=route();
   view.innerHTML=V[k]();
   document.querySelectorAll(".nav a").forEach(function(a){ if(a.dataset.v===k) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  document.getElementById("stars2").textContent="★ "+S.stars;
   document.getElementById("stars").textContent="★ "+S.stars+" yulduz, "+stage()+"-bosqich";
   if(focus){ var el=document.getElementById(focus); if(el) el.focus(); }
 }
-window.addEventListener("hashchange",function(){ render(); window.scrollTo(0,0); });
+var rail=document.querySelector(".rail"), menuBtn=document.getElementById("menu");
+function setMenu(open){ rail.classList.toggle("open",open); menuBtn.setAttribute("aria-expanded",open?"true":"false"); }
+menuBtn.addEventListener("click",function(){ setMenu(!rail.classList.contains("open")); });
+document.getElementById("nav").addEventListener("click",function(ev){ if(ev.target.closest("a")) setMenu(false); });
+window.addEventListener("hashchange",function(){ setMenu(false); render(); window.scrollTo(0,0); });
 
 view.addEventListener("input",function(ev){
   if(ev.target.id==="txt"){ S.text=ev.target.value; document.getElementById("wc").textContent=words(S.text); }
