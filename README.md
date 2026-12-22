@@ -8,20 +8,19 @@ between the two languages, turned into a personal drill, and tracked over time.
 The error taxonomy, explanations, cards and exercises are written by
 the project's author, Rayhona. Software by Samandar Karimov (Alpaca Lab).
 
-## Status
+## Status (22 Dec 2026)
 
 | Part | State |
 |---|---|
-| Clickable prototype (`prototype/index.html`) | Learning path (30 stops, five question types), Nutq doktori, error cards, registers lab, progress passport, author review page, sample pilot and research pages; sample data and a demo analyser |
-| Spec (`docs/SPEC.md`) | First version |
-| Database schema (`supabase/schema.sql`) | First version, not yet applied |
-| Next.js app | Not started |
-| Taxonomy and cards (`content/`) | Placeholder, waiting for the author's version |
-| Item bank (`content/exercises.draft.json`) | 72 draft sentences, not yet reviewed by the author |
+| Site (`prototype/index.html`) | Learning path (48 stops, five question types), Nutq doktori, error cards, registers lab, progress passport with printing, author review page |
+| Content (`prototype/content.js`) | 15 error categories and 127 sentences, all drafts awaiting the author's review |
+| AI check (`prototype/api/analyze.js`) | Written and tested with a stand-in provider; live once the three `LLM_*` settings are added in Vercel |
+| Sign-in and saved progress | Not built yet |
+| Telegram bot, teacher view, Russian interface | Not built yet |
 
-Open `prototype/index.html` in a browser to try the flow. It has no backend and
-no AI: a small rule list recognises the six errors in the sample text. The pilot and
-research pages show invented sample numbers, not results.
+Without the `LLM_*` settings the site uses a small demo rule list and labels the
+result as a demo. The pilot and research pages show invented sample numbers,
+not results.
 
 ## Rules for this repository
 

@@ -1,5 +1,5 @@
 {
-  "_note": "PLACEHOLDER written by the developer so the prototype has data. To be replaced by the author's taxonomy (about 15 categories). Do not treat the wording as final.",
+  "_note": "Superseded by prototype/content.js, which now holds all 15 draft categories. Kept only for history.",
   "categories": [
     {
       "id": "rod",

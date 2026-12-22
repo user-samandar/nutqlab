@@ -24,23 +24,33 @@ page, the three-registers lab, a Telegram bot.
 
 ## 3. Stack
 
-TypeScript throughout. Next.js on Vercel, Postgres and auth on Supabase, one
-LLM API for analysis, grammY for the Telegram bot as a webhook route.
+Decision of 22 Dec 2026: the tested single-page site in `prototype/` is the
+product, extended step by step, instead of a rewrite in Next.js. With ten days
+left a rewrite would spend the time on re-creating what already works.
+
+- **Page:** `prototype/index.html` (plain JavaScript) and `prototype/content.js`
+  (all authored content, shared with the server).
+- **Server:** Vercel functions in `prototype/api/`. `analyze.js` checks a text
+  and scores the registers task through any OpenAI-compatible provider.
+- **Settings:** `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` in Vercel. Without
+  them the page falls back to the demo rule list and says so.
+- **Next:** sign-in and saved progress on Supabase; the Telegram bot as
+  another function.
 
 ## 4. Analysis contract
 
-The server sends the text with the taxonomy (id, name, scope note, examples).
+The server sends the text with the taxonomy (id and a short description).
 The model returns only:
 
 ```json
-{ "errors": [ { "fragment": "мой", "context": "мой сестра",
-                "category_id": "rod", "correction": "моя" } ] }
+{ "errors": [ { "context": "мой сестра", "fragment": "мой",
+                "correction": "моя", "category_id": "rod" } ] }
 ```
 
 The server then:
 
-- drops any error whose `context` is not literally in the text or whose
-  `category_id` is not in the taxonomy;
+- drops any error whose `context` is not literally in the text; an unknown
+  `category_id` becomes the catch-all category `boshqa`;
 - caps the list at 12 errors, grammar before anything else;
 - attaches the hints and explanation **from the database, written by the
   author**. The model never writes the Uzbek feedback.

@@ -897,6 +897,699 @@
    ],
    "answer": "слушает",
    "status": "draft"
+  },
+  {
+   "id": "jonli-73",
+   "category": "jonli",
+   "level": "A2",
+   "prompt": "Я вижу ___.",
+   "options": [
+    "брат",
+    "брата",
+    "брату"
+   ],
+   "answer": "брата",
+   "status": "draft"
+  },
+  {
+   "id": "jonli-74",
+   "category": "jonli",
+   "level": "A2",
+   "prompt": "Мы ждём ___.",
+   "options": [
+    "учитель",
+    "учителя",
+    "учителю"
+   ],
+   "answer": "учителя",
+   "status": "draft"
+  },
+  {
+   "id": "jonli-75",
+   "category": "jonli",
+   "level": "A2",
+   "prompt": "Я купил ___.",
+   "options": [
+    "стол",
+    "стола",
+    "столу"
+   ],
+   "answer": "стол",
+   "status": "draft"
+  },
+  {
+   "id": "jonli-76",
+   "category": "jonli",
+   "level": "A2",
+   "prompt": "Она любит своего ___.",
+   "options": [
+    "кот",
+    "кота",
+    "коту"
+   ],
+   "answer": "кота",
+   "status": "draft"
+  },
+  {
+   "id": "jonli-77",
+   "category": "jonli",
+   "level": "B1",
+   "prompt": "Мы встретили ___ в парке.",
+   "options": [
+    "друг",
+    "друга",
+    "другу"
+   ],
+   "answer": "друга",
+   "status": "draft"
+  },
+  {
+   "id": "jonli-78",
+   "category": "jonli",
+   "level": "B1",
+   "prompt": "Я читаю ___.",
+   "options": [
+    "журнал",
+    "журнала",
+    "журналу"
+   ],
+   "answer": "журнал",
+   "status": "draft"
+  },
+  {
+   "id": "inkor-79",
+   "category": "inkor",
+   "level": "A1",
+   "prompt": "У меня нет ___.",
+   "options": [
+    "брат",
+    "брата",
+    "брату"
+   ],
+   "answer": "брата",
+   "status": "draft"
+  },
+  {
+   "id": "inkor-80",
+   "category": "inkor",
+   "level": "A1",
+   "prompt": "У неё нет ___.",
+   "options": [
+    "сестра",
+    "сестры",
+    "сестре"
+   ],
+   "answer": "сестры",
+   "status": "draft"
+  },
+  {
+   "id": "inkor-81",
+   "category": "inkor",
+   "level": "A2",
+   "prompt": "Сегодня у нас нет ___.",
+   "options": [
+    "урок",
+    "урока",
+    "уроку"
+   ],
+   "answer": "урока",
+   "status": "draft"
+  },
+  {
+   "id": "inkor-82",
+   "category": "inkor",
+   "level": "A2",
+   "prompt": "В магазине нет ___.",
+   "options": [
+    "хлеб",
+    "хлеба",
+    "хлебу"
+   ],
+   "answer": "хлеба",
+   "status": "draft"
+  },
+  {
+   "id": "inkor-83",
+   "category": "inkor",
+   "level": "A2",
+   "prompt": "У меня нет ___.",
+   "options": [
+    "время",
+    "времени",
+    "временем"
+   ],
+   "answer": "времени",
+   "status": "draft"
+  },
+  {
+   "id": "inkor-84",
+   "category": "inkor",
+   "level": "A2",
+   "prompt": "Здесь нет ___.",
+   "options": [
+    "окно",
+    "окна",
+    "окну"
+   ],
+   "answer": "окна",
+   "status": "draft"
+  },
+  {
+   "id": "inkor-85",
+   "category": "inkor",
+   "level": "B1",
+   "prompt": "У студентов не было ___.",
+   "options": [
+    "вопросы",
+    "вопросов",
+    "вопросам"
+   ],
+   "answer": "вопросов",
+   "status": "draft"
+  },
+  {
+   "id": "inkor-86",
+   "category": "inkor",
+   "level": "B1",
+   "prompt": "В этом тексте нет ___.",
+   "options": [
+    "ошибка",
+    "ошибки",
+    "ошибок"
+   ],
+   "answer": "ошибок",
+   "status": "draft"
+  },
+  {
+   "id": "kasb-87",
+   "category": "kasb",
+   "level": "A2",
+   "prompt": "Мой папа работает ___.",
+   "options": [
+    "врач",
+    "врача",
+    "врачом"
+   ],
+   "answer": "врачом",
+   "status": "draft"
+  },
+  {
+   "id": "kasb-88",
+   "category": "kasb",
+   "level": "A2",
+   "prompt": "Моя мама работает ___.",
+   "options": [
+    "учительница",
+    "учительницу",
+    "учительницей"
+   ],
+   "answer": "учительницей",
+   "status": "draft"
+  },
+  {
+   "id": "kasb-89",
+   "category": "kasb",
+   "level": "A2",
+   "prompt": "Я хочу стать ___.",
+   "options": [
+    "инженер",
+    "инженера",
+    "инженером"
+   ],
+   "answer": "инженером",
+   "status": "draft"
+  },
+  {
+   "id": "kasb-90",
+   "category": "kasb",
+   "level": "B1",
+   "prompt": "В детстве он хотел быть ___.",
+   "options": [
+    "лётчик",
+    "лётчика",
+    "лётчиком"
+   ],
+   "answer": "лётчиком",
+   "status": "draft"
+  },
+  {
+   "id": "kasb-91",
+   "category": "kasb",
+   "level": "B1",
+   "prompt": "Она стала ___.",
+   "options": [
+    "студентка",
+    "студентку",
+    "студенткой"
+   ],
+   "answer": "студенткой",
+   "status": "draft"
+  },
+  {
+   "id": "kasb-92",
+   "category": "kasb",
+   "level": "B1",
+   "prompt": "Мой брат работает ___ в банке.",
+   "options": [
+    "менеджер",
+    "менеджера",
+    "менеджером"
+   ],
+   "answer": "менеджером",
+   "status": "draft"
+  },
+  {
+   "id": "qaytim-93",
+   "category": "qaytim",
+   "level": "A2",
+   "prompt": "Урок ___ в девять часов.",
+   "options": [
+    "начинает",
+    "начинается"
+   ],
+   "answer": "начинается",
+   "status": "draft"
+  },
+  {
+   "id": "qaytim-94",
+   "category": "qaytim",
+   "level": "A2",
+   "prompt": "Учитель ___ урок.",
+   "options": [
+    "начинает",
+    "начинается"
+   ],
+   "answer": "начинает",
+   "status": "draft"
+  },
+  {
+   "id": "qaytim-95",
+   "category": "qaytim",
+   "level": "A2",
+   "prompt": "Магазин ___ в восемь.",
+   "options": [
+    "открывает",
+    "открывается"
+   ],
+   "answer": "открывается",
+   "status": "draft"
+  },
+  {
+   "id": "qaytim-96",
+   "category": "qaytim",
+   "level": "A2",
+   "prompt": "Утром я ___ холодной водой.",
+   "options": [
+    "умываю",
+    "умываюсь"
+   ],
+   "answer": "умываюсь",
+   "status": "draft"
+  },
+  {
+   "id": "qaytim-97",
+   "category": "qaytim",
+   "level": "B1",
+   "prompt": "Фильм ___ поздно вечером.",
+   "options": [
+    "закончил",
+    "закончился"
+   ],
+   "answer": "закончился",
+   "status": "draft"
+  },
+  {
+   "id": "qaytim-98",
+   "category": "qaytim",
+   "level": "B1",
+   "prompt": "Мама ___ окно.",
+   "options": [
+    "открывает",
+    "открывается"
+   ],
+   "answer": "открывает",
+   "status": "draft"
+  },
+  {
+   "id": "qaytim-99",
+   "category": "qaytim",
+   "level": "B1",
+   "prompt": "Мы ___ в парке каждый день.",
+   "options": [
+    "встречаем",
+    "встречаемся"
+   ],
+   "answer": "встречаемся",
+   "status": "draft"
+  },
+  {
+   "id": "maqsad-100",
+   "category": "maqsad",
+   "level": "B1",
+   "prompt": "Я хочу, ___ ты пришёл.",
+   "options": [
+    "что",
+    "чтобы"
+   ],
+   "answer": "чтобы",
+   "status": "draft"
+  },
+  {
+   "id": "maqsad-101",
+   "category": "maqsad",
+   "level": "B1",
+   "prompt": "Я знаю, ___ он дома.",
+   "options": [
+    "что",
+    "чтобы"
+   ],
+   "answer": "что",
+   "status": "draft"
+  },
+  {
+   "id": "maqsad-102",
+   "category": "maqsad",
+   "level": "B1",
+   "prompt": "Мама попросила, ___ я купил хлеб.",
+   "options": [
+    "что",
+    "чтобы"
+   ],
+   "answer": "чтобы",
+   "status": "draft"
+  },
+  {
+   "id": "maqsad-103",
+   "category": "maqsad",
+   "level": "B1",
+   "prompt": "Я думаю, ___ это правильно.",
+   "options": [
+    "что",
+    "чтобы"
+   ],
+   "answer": "что",
+   "status": "draft"
+  },
+  {
+   "id": "maqsad-104",
+   "category": "maqsad",
+   "level": "B1",
+   "prompt": "Я пришёл, ___ помочь тебе.",
+   "options": [
+    "что",
+    "чтобы"
+   ],
+   "answer": "чтобы",
+   "status": "draft"
+  },
+  {
+   "id": "maqsad-105",
+   "category": "maqsad",
+   "level": "B1",
+   "prompt": "Он сказал, ___ завтра будет дождь.",
+   "options": [
+    "что",
+    "чтобы"
+   ],
+   "answer": "что",
+   "status": "draft"
+  },
+  {
+   "id": "miqdor-106",
+   "category": "miqdor",
+   "level": "A2",
+   "prompt": "У меня много ___.",
+   "options": [
+    "книга",
+    "книги",
+    "книг"
+   ],
+   "answer": "книг",
+   "status": "draft"
+  },
+  {
+   "id": "miqdor-107",
+   "category": "miqdor",
+   "level": "A2",
+   "prompt": "Сколько ___ в группе?",
+   "options": [
+    "студент",
+    "студента",
+    "студентов"
+   ],
+   "answer": "студентов",
+   "status": "draft"
+  },
+  {
+   "id": "miqdor-108",
+   "category": "miqdor",
+   "level": "A2",
+   "prompt": "В городе мало ___.",
+   "options": [
+    "парк",
+    "парка",
+    "парков"
+   ],
+   "answer": "парков",
+   "status": "draft"
+  },
+  {
+   "id": "miqdor-109",
+   "category": "miqdor",
+   "level": "A2",
+   "prompt": "В библиотеке много ___.",
+   "options": [
+    "журнал",
+    "журнала",
+    "журналов"
+   ],
+   "answer": "журналов",
+   "status": "draft"
+  },
+  {
+   "id": "miqdor-110",
+   "category": "miqdor",
+   "level": "B1",
+   "prompt": "У него много ___.",
+   "options": [
+    "друг",
+    "друга",
+    "друзей"
+   ],
+   "answer": "друзей",
+   "status": "draft"
+  },
+  {
+   "id": "miqdor-111",
+   "category": "miqdor",
+   "level": "B1",
+   "prompt": "На уроке было несколько ___.",
+   "options": [
+    "вопрос",
+    "вопроса",
+    "вопросов"
+   ],
+   "answer": "вопросов",
+   "status": "draft"
+  },
+  {
+   "id": "miqdor-112",
+   "category": "miqdor",
+   "level": "B1",
+   "prompt": "У нас мало ___.",
+   "options": [
+    "время",
+    "времени",
+    "времён"
+   ],
+   "answer": "времени",
+   "status": "draft"
+  },
+  {
+   "id": "kopmos-113",
+   "category": "kopmos",
+   "level": "A1",
+   "prompt": "Это ___ книги.",
+   "options": [
+    "новый",
+    "новая",
+    "новые"
+   ],
+   "answer": "новые",
+   "status": "draft"
+  },
+  {
+   "id": "kopmos-114",
+   "category": "kopmos",
+   "level": "A1",
+   "prompt": "___ друзья живут в Ташкенте.",
+   "options": [
+    "Мой",
+    "Моя",
+    "Мои"
+   ],
+   "answer": "Мои",
+   "status": "draft"
+  },
+  {
+   "id": "kopmos-115",
+   "category": "kopmos",
+   "level": "A2",
+   "prompt": "Вчера студенты ___ в музей.",
+   "options": [
+    "ходил",
+    "ходила",
+    "ходили"
+   ],
+   "answer": "ходили",
+   "status": "draft"
+  },
+  {
+   "id": "kopmos-116",
+   "category": "kopmos",
+   "level": "A2",
+   "prompt": "Эти дома очень ___.",
+   "options": [
+    "высокий",
+    "высокая",
+    "высокие"
+   ],
+   "answer": "высокие",
+   "status": "draft"
+  },
+  {
+   "id": "kopmos-117",
+   "category": "kopmos",
+   "level": "A2",
+   "prompt": "Мои родители ___ в Намангане.",
+   "options": [
+    "живёт",
+    "живут"
+   ],
+   "answer": "живут",
+   "status": "draft"
+  },
+  {
+   "id": "kopmos-118",
+   "category": "kopmos",
+   "level": "B1",
+   "prompt": "Все задания были ___.",
+   "options": [
+    "трудный",
+    "трудное",
+    "трудные"
+   ],
+   "answer": "трудные",
+   "status": "draft"
+  },
+  {
+   "id": "kopmos-119",
+   "category": "kopmos",
+   "level": "B1",
+   "prompt": "Дети уже ___ домой.",
+   "options": [
+    "пришёл",
+    "пришла",
+    "пришли"
+   ],
+   "answer": "пришли",
+   "status": "draft"
+  },
+  {
+   "id": "vaqt-120",
+   "category": "vaqt",
+   "level": "A1",
+   "prompt": "___ понедельник у нас урок русского языка.",
+   "options": [
+    "В",
+    "На"
+   ],
+   "answer": "В",
+   "status": "draft"
+  },
+  {
+   "id": "vaqt-121",
+   "category": "vaqt",
+   "level": "A1",
+   "prompt": "Я встаю ___ семь часов.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "в",
+   "status": "draft"
+  },
+  {
+   "id": "vaqt-122",
+   "category": "vaqt",
+   "level": "A2",
+   "prompt": "___ этой неделе у нас экзамен.",
+   "options": [
+    "В",
+    "На"
+   ],
+   "answer": "На",
+   "status": "draft"
+  },
+  {
+   "id": "vaqt-123",
+   "category": "vaqt",
+   "level": "A2",
+   "prompt": "Мой день рождения ___ мае.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "в",
+   "status": "draft"
+  },
+  {
+   "id": "vaqt-124",
+   "category": "vaqt",
+   "level": "A2",
+   "prompt": "___ прошлом году я жил в Намангане.",
+   "options": [
+    "В",
+    "На"
+   ],
+   "answer": "В",
+   "status": "draft"
+  },
+  {
+   "id": "vaqt-125",
+   "category": "vaqt",
+   "level": "A2",
+   "prompt": "Каникулы начинаются ___ июне.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "в",
+   "status": "draft"
+  },
+  {
+   "id": "vaqt-126",
+   "category": "vaqt",
+   "level": "B1",
+   "prompt": "___ следующей неделе мы поедем в Самарканд.",
+   "options": [
+    "В",
+    "На"
+   ],
+   "answer": "На",
+   "status": "draft"
+  },
+  {
+   "id": "vaqt-127",
+   "category": "vaqt",
+   "level": "B1",
+   "prompt": "Он родился ___ 2008 году.",
+   "options": [
+    "в",
+    "на"
+   ],
+   "answer": "в",
+   "status": "draft"
   }
  ]
 }

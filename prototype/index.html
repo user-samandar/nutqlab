@@ -47,6 +47,8 @@ p{margin:0}
 .rg{display:block;margin-top:14px}.rg span{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
 .rg textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:var(--serif);font-size:16px;background:var(--paper);color:var(--ink);resize:vertical}
 .rg em{display:block;font-style:normal;font-family:var(--serif);color:var(--ok);margin-top:4px}
+.rg em.no{color:var(--bordo)}
+@media print{.rail,.float,.btn,.sample,.menu-btn{display:none!important}.app{display:block}body{background:#fff}main{padding:0;max-width:none}.sheet{break-inside:avoid}}
 .scroll{overflow-x:auto}
 .tbl{border-collapse:collapse;width:100%;font-size:14px}
 .tbl th{text-align:left;font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -242,54 +244,10 @@ main{padding:40px 48px 80px;max-width:1080px;width:100%;min-width:0}
   <main id="view" tabindex="-1"></main>
 </div>
 
+<script src="content.js"></script>
 <script>
 /* ---------- content: placeholder taxonomy, to be replaced by the author's ---------- */
-var CATS = {
-  rod:{name:"Rod moslashuvi",
-    why:"O'zbek tilida grammatik jins yo'q: «mening» so'zi hech qachon o'zgarmaydi. Rus tilida egalik olmoshi otning jinsiga moslashadi: «сестра» ayol jinsida, shuning uchun «моя».",
-    h1:"Otning jinsiga qarang.", h2:"«Сестра» ayol jinsidagi ot. Olmosh ham shunga moslashadi.",
-    rule:"Olmosh va sifat otning jinsiga moslashadi.",
-    bad:"Это мой сестра.", good:"Это моя сестра.", uz:"Bu mening singlim.",
-    q:"Это ___ книга.", opts:["мой","моя","моё"], a:"моя"},
-  predlog:{name:"Predlog tanlash",
-    why:"O'zbek tilida o'rin bitta qo'shimcha bilan beriladi: maktabda. Rus tilida esa «в» va «на» predloglari bor; bino va muassasalar bilan odatda «в» ishlatiladi.",
-    h1:"Predlogni tekshiring.", h2:"Bino yoki muassasa ichida bo'lsa, odatda «в» kerak.",
-    rule:"Ichida: в (в школе, в банке). Ustida yoki tadbirda: на (на столе, на концерте, на уроке).",
-    bad:"Она учится на школе.", good:"Она учится в школе.", uz:"U maktabda o'qiydi.",
-    q:"Мы учимся ___ университете.", opts:["в","на"], a:"в"},
-  son:{name:"Sondan keyingi ot",
-    why:"O'zbek tilida sondan keyin ot o'zgarmaydi: ikkita aka. Rus tilida 2, 3, 4 dan keyin ot qaratqich kelishigida, birlik shaklida keladi: два брата.",
-    h1:"Sondan keyingi otga qarang.", h2:"2, 3, 4 dan keyin ot qaratqich kelishigida, birlikda turadi.",
-    rule:"1 dan keyin bosh kelishik (один урок). 2, 3, 4 dan keyin qaratqich, birlik (два брата). 5 va undan ko'p: qaratqich, ko'plik (пять студентов).",
-    bad:"У меня есть два брат.", good:"У меня есть два брата.", uz:"Mening ikkita akam bor.",
-    q:"У неё три ___.", opts:["сестра","сестры","сестёр"], a:"сестры"},
-  kelishik:{name:"Yo'nalish va o'rin",
-    why:"O'zbek tilida yo'nalish -ga, o'rin -da qo'shimchasi bilan farqlanadi. Rus tilida predlog bir xil qoladi, lekin otning qo'shimchasi o'zgaradi: qayerga? в библиотеку, qayerda? в библиотеке.",
-    h1:"Savol bering: qayerga yoki qayerda?", h2:"«Пошли» harakat yo'nalishini bildiradi. Qayerga? Tushum kelishigi kerak.",
-    rule:"Qayerga? в + tushum kelishigi. Qayerda? в + o'rin kelishigi.",
-    bad:"Мы пошли в библиотеке.", good:"Мы пошли в библиотеку.", uz:"Biz kutubxonaga bordik.",
-    q:"Утром я иду в ___.", opts:["школа","школу","школе"], a:"школу"},
-  vid:{name:"Fe'l turi",
-    why:"Rus tilida fe'lning ikki turi bor. Takrorlanadigan ish-harakat uchun tugallanmagan tur ishlatiladi: «каждый день читал». «Прочитал» esa bir marta tugallangan ishni bildiradi.",
-    h1:"Ish-harakat bir marta bo'lganmi yoki takrorlanganmi?", h2:"«Каждый день» takrorni bildiradi. Tugallanmagan tur kerak.",
-    rule:"Takror va jarayon: tugallanmagan tur. Bir martalik natija: tugallangan tur.",
-    bad:"Я каждый день прочитал книги.", good:"Я каждый день читал книги.", uz:"Men har kuni kitob o'qirdim.",
-    q:"Раньше она часто ___ письма.", opts:["писала","написала"], a:"писала"},
-  harakat:{name:"Harakat fe'llari",
-    why:"O'zbek tilida «bormoq» fe'li piyoda yurishni ham, transportda yurishni ham bildiradi. Rus tilida piyoda bo'lsa «идти», transportda bo'lsa «ехать» ishlatiladi.",
-    h1:"Qanday borasiz: piyodami yoki transportda?", h2:"«На поезде» transportni bildiradi. Boshqa fe'l kerak.",
-    rule:"Piyoda: идти, transportda: ехать. Takroriy yoki borib kelish: ходить, ездить.",
-    bad:"Завтра я иду в Самарканд на поезде.", good:"Завтра я еду в Самарканд на поезде.", uz:"Ertaga Samarqandga poyezdda boraman.",
-    q:"Летом мы ___ в Бухару на машине.", opts:["идём","едем"], a:"едем"}
-,
-  koprik:{name:"Til ko'prigi",
-    why:"O'zbek tilidagi bitta so'z yoki qolipga rus tilida ikki xil so'z yoki boshqacha qurilish to'g'ri kelishi mumkin. Shuning uchun so'zma-so'z tarjima xatoga olib keladi.",
-    h1:"Gapni o'zbekchadan so'zma-so'z tarjima qilmadingizmi?", h2:"«Bilmoq»: biror narsani bilish bo'lsa знать, ishni qila olish bo'lsa уметь.",
-    rule:"bilmoq: знать (bilish) va уметь (qila olish). eshitmoq: слушать (tinglash) va слышать (eshitilish). ko'rmoq: смотреть (tomosha qilish) va видеть (ko'zi tushish). Yosh: Мне 20 лет. Egalik: У меня есть брат.",
-    bad:"Я знаю плавать.", good:"Я умею плавать.", uz:"Men suzishni bilaman.",
-    q:"Я ___ плавать.", opts:["знаю","умею"], a:"умею"}
-};
-var ORDER = ["rod","predlog","son","kelishik","vid","harakat","koprik"];
+
 var SAMPLE = "Это мой сестра Мадина. Она учится на школе, в девятом классе. У меня есть два брат. Вчера мы вместе пошли в библиотеке. В детстве я каждый день прочитал книги. Завтра я иду в Самарканд на поезде.";
 /* demo analyser: stands in for the AI call until the API is connected */
 var RULES = [
@@ -300,18 +258,18 @@ var RULES = [
   {find:"каждый день прочитал", mark:"прочитал", fix:["читал","читала"], cat:"vid"},
   {find:"иду в Самарканд на поезде", mark:"иду", fix:["еду","поеду"], cat:"harakat"}
 ];
-var BANK = [{"c":"rod","l":"A1","q":"Это ___ книга.","o":["мой","моя","моё"],"a":"моя"},{"c":"rod","l":"A1","q":"Это ___ окно.","o":["мой","моя","моё"],"a":"моё"},{"c":"rod","l":"A1","q":"Это ___ брат.","o":["мой","моя","моё"],"a":"мой"},{"c":"rod","l":"A1","q":"У меня ___ сестра.","o":["старший","старшая","старшее"],"a":"старшая"},{"c":"rod","l":"A1","q":"Вот ___ письмо.","o":["новый","новая","новое"],"a":"новое"},{"c":"rod","l":"A2","q":"Моя мама вчера ___ плов.","o":["готовил","готовила","готовило"],"a":"готовила"},{"c":"rod","l":"A2","q":"Дедушка ___ в саду.","o":["работал","работала","работало"],"a":"работал"},{"c":"rod","l":"A2","q":"Мой папа очень ___.","o":["добрый","добрая","доброе"],"a":"добрый"},{"c":"rod","l":"B1","q":"Тетрадь ___ на столе.","o":["лежал","лежала","лежало"],"a":"лежала"},{"c":"rod","l":"B1","q":"Это был очень ___ день.","o":["трудный","трудная","трудное"],"a":"трудный"},{"c":"predlog","l":"A1","q":"Мы учимся ___ университете.","o":["в","на"],"a":"в"},{"c":"predlog","l":"A1","q":"Папа работает ___ заводе.","o":["в","на"],"a":"на"},{"c":"predlog","l":"A1","q":"Книга лежит ___ столе.","o":["в","на"],"a":"на"},{"c":"predlog","l":"A1","q":"Молоко стоит ___ холодильнике.","o":["в","на"],"a":"в"},{"c":"predlog","l":"A2","q":"Вечером мы были ___ концерте.","o":["в","на"],"a":"на"},{"c":"predlog","l":"A2","q":"Сестра сейчас ___ уроке.","o":["в","на"],"a":"на"},{"c":"predlog","l":"A2","q":"Они живут ___ Ташкенте.","o":["в","на"],"a":"в"},{"c":"predlog","l":"A2","q":"Мы встретились ___ вокзале.","o":["в","на"],"a":"на"},{"c":"predlog","l":"B1","q":"Летом мы отдыхали ___ Кавказе.","o":["в","на"],"a":"на"},{"c":"predlog","l":"B1","q":"Брат учится ___ первом курсе.","o":["в","на"],"a":"на"},{"c":"son","l":"A1","q":"У меня два ___.","o":["брат","брата","братьев"],"a":"брата"},{"c":"son","l":"A1","q":"У неё три ___.","o":["сестра","сестры","сестёр"],"a":"сестры"},{"c":"son","l":"A1","q":"У нас один ___.","o":["урок","урока","уроков"],"a":"урок"},{"c":"son","l":"A2","q":"В группе пять ___.","o":["студент","студента","студентов"],"a":"студентов"},{"c":"son","l":"A2","q":"На столе четыре ___.","o":["книга","книги","книг"],"a":"книги"},{"c":"son","l":"A2","q":"Я купил десять ___.","o":["тетрадь","тетради","тетрадей"],"a":"тетрадей"},{"c":"son","l":"A2","q":"В неделе семь ___.","o":["день","дня","дней"],"a":"дней"},{"c":"son","l":"A2","q":"Мы ждали два ___.","o":["час","часа","часов"],"a":"часа"},{"c":"son","l":"B1","q":"В классе двадцать один ___.","o":["ученик","ученика","учеников"],"a":"ученик"},{"c":"son","l":"B1","q":"Ей двадцать два ___.","o":["год","года","лет"],"a":"года"},{"c":"kelishik","l":"A1","q":"Утром я иду в ___.","o":["школа","школу","школе"],"a":"школу"},{"c":"kelishik","l":"A1","q":"Сейчас я в ___.","o":["школа","школу","школе"],"a":"школе"},{"c":"kelishik","l":"A2","q":"Вчера мы ходили в ___.","o":["музей","музее","музея"],"a":"музей"},{"c":"kelishik","l":"A2","q":"Дети играют в ___.","o":["парк","парке","парка"],"a":"парке"},{"c":"kelishik","l":"A2","q":"Положи книгу на ___.","o":["стол","столе","стола"],"a":"стол"},{"c":"kelishik","l":"A2","q":"Книга лежит на ___.","o":["стол","столе","стола"],"a":"столе"},{"c":"kelishik","l":"A2","q":"Летом мы поедем в ___.","o":["Бухара","Бухару","Бухаре"],"a":"Бухару"},{"c":"kelishik","l":"A2","q":"Моя тётя живёт в ___.","o":["Бухара","Бухару","Бухаре"],"a":"Бухаре"},{"c":"kelishik","l":"B1","q":"Он вернулся на ___.","o":["родина","родину","родине"],"a":"родину"},{"c":"kelishik","l":"B1","q":"Я отнёс документы в ___.","o":["деканат","деканате","деканата"],"a":"деканат"},{"c":"vid","l":"A2","q":"Раньше она часто ___ письма.","o":["писала","написала"],"a":"писала"},{"c":"vid","l":"A2","q":"Вчера я наконец ___ эту книгу.","o":["читал","прочитал"],"a":"прочитал"},{"c":"vid","l":"A2","q":"Каждое утро он ___ чай.","o":["пил","выпил"],"a":"пил"},{"c":"vid","l":"A2","q":"Я уже ___ домашнее задание, можно гулять.","o":["делал","сделал"],"a":"сделал"},{"c":"vid","l":"A2","q":"Мы ___ фильм два часа.","o":["смотрели","посмотрели"],"a":"смотрели"},{"c":"vid","l":"B1","q":"Завтра я обязательно ___ тебе.","o":["буду звонить","позвоню"],"a":"позвоню"},{"c":"vid","l":"B1","q":"Когда я ___ ужин, позвонил брат.","o":["готовила","приготовила"],"a":"готовила"},{"c":"vid","l":"B1","q":"Не ___ окно, на улице холодно.","o":["открывай","открой"],"a":"открывай"},{"c":"vid","l":"B1","q":"Она ___ экзамен и поступила в университет.","o":["сдавала","сдала"],"a":"сдала"},{"c":"vid","l":"B1","q":"В детстве мы каждое лето ___ к бабушке.","o":["ездили","съездили"],"a":"ездили"},{"c":"harakat","l":"A1","q":"Летом мы ___ в Бухару на машине.","o":["идём","едем"],"a":"едем"},{"c":"harakat","l":"A1","q":"Я ___ в магазин пешком.","o":["иду","еду"],"a":"иду"},{"c":"harakat","l":"A2","q":"Каждый день я ___ в университет на автобусе.","o":["хожу","езжу"],"a":"езжу"},{"c":"harakat","l":"A2","q":"Вчера мы ___ в театр.","o":["ходили","шли"],"a":"ходили"},{"c":"harakat","l":"A2","q":"Посмотри, вон ___ наш преподаватель.","o":["идёт","ходит"],"a":"идёт"},{"c":"harakat","l":"A2","q":"Самолёт ___ в Москву три часа.","o":["летит","идёт","едет"],"a":"летит"},{"c":"harakat","l":"B1","q":"Ребёнок уже ___.","o":["идёт","ходит"],"a":"ходит"},{"c":"harakat","l":"B1","q":"Мы ___ в Самарканд поздно вечером и сразу легли спать.","o":["приехали","уехали"],"a":"приехали"},{"c":"harakat","l":"B1","q":"Мама ___ сумку в руке.","o":["несёт","везёт"],"a":"несёт"},{"c":"harakat","l":"B1","q":"Завтра я ___ в Самарканд на поезде.","o":["пойду","поеду"],"a":"поеду"},{"c":"koprik","l":"A1","q":"___ двадцать лет.","o":["Я","Мне","Меня"],"a":"Мне"},{"c":"koprik","l":"A1","q":"___ есть брат.","o":["Я","У меня","Мой"],"a":"У меня"},{"c":"koprik","l":"A1","q":"Дети играют ___ футбол.","o":["в","на"],"a":"в"},{"c":"koprik","l":"A2","q":"Я ___ плавать.","o":["знаю","умею"],"a":"умею"},{"c":"koprik","l":"A2","q":"Говори громче, я тебя не ___.","o":["слушаю","слышу"],"a":"слышу"},{"c":"koprik","l":"A2","q":"Вчера я ___ твоего брата в городе.","o":["смотрел","видел"],"a":"видел"},{"c":"koprik","l":"A2","q":"___ стакан на стол, пожалуйста.","o":["Положи","Поставь"],"a":"Поставь"},{"c":"koprik","l":"A2","q":"Я ___ русский язык два года.","o":["учу","учусь"],"a":"учу"},{"c":"koprik","l":"B1","q":"Она ___ в университете на филолога.","o":["учит","учится"],"a":"учится"},{"c":"koprik","l":"B1","q":"Я давно ___ этого человека.","o":["знаю","умею"],"a":"знаю"},{"c":"koprik","l":"B1","q":"Вечером мы ___ новый фильм.","o":["смотрели","видели"],"a":"смотрели"},{"c":"koprik","l":"B1","q":"Каждый вечер она ___ музыку.","o":["слушает","слышит"],"a":"слушает"}];
+
 var LV = ["A1","A2","B1"];
 var DIM = {"choynak": [124, 106], "doppi": [120, 96], "piyola": [120, 102], "matryoshka": [90, 148], "samovar": [116, 140]};
 var STAGE = [["piyola","piyola"],["choynak","choynak"],["doppi","do'ppi"],["matryoshka","matryoshka"],["samovar","samovar"]];
 function obj(n,w){ var d=DIM[n]; return '<svg class="obj" width="'+w+'" height="'+Math.round(w*d[1]/d[0])+'" viewBox="0 0 '+d[0]+' '+d[1]+'" aria-hidden="true"><use href="#o-'+n+'"/></svg>'; }
 function stageObj(){ return STAGE[Math.min(stage(),STAGE.length)-1]; }
 var HISTORY = [14,11,8,5];
-var TREND = {rod:[4,1],predlog:[3,2],son:[2,0],kelishik:[5,2],vid:[3,3],harakat:[2,1],koprik:[3,2]};
+var TREND = {rod:[4,1],predlog:[3,2],son:[2,0],kelishik:[5,2],vid:[3,3],harakat:[2,1],koprik:[3,2],jonli:[3,1],inkor:[2,1],kasb:[2,2],qaytim:[3,2],maqsad:[2,1],miqdor:[4,2],kopmos:[3,1],vaqt:[2,1]};
 
 /* ---------- state ---------- */
 var S = {text:SAMPLE, mode:"write", errs:[], sel:-1, drill:0, picked:null, score:0, open:null,
-  stars:12, lvl:{A1:[5,6],A2:[4,6],B1:[1,4]}, session:[], gained:0, res:null, build:[], reg:{set:0,picks:{}}, rt:[], rshow:false,
+  stars:12, lvl:{A1:[5,6],A2:[4,6],B1:[1,4]}, session:[], gained:0, res:null, build:[], reg:{set:0,picks:{}}, rt:[], rshow:false, regres:null, regbusy:false, regnote:"", ai:false, note:"",
   done:{"rod-A1":1,"predlog-A1":1,"son-A1":1}, node:null};
 var hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(function(){ return S; });
@@ -423,6 +381,33 @@ function pathHTML(){
   function d(a){ var o=""; a.forEach(function(p,i){ if(!i){ o="M"+p[0]+" "+p[1]; return; } var q=a[i-1], m=(q[1]+p[1])/2; o+="C"+q[0]+" "+m+" "+p[0]+" "+m+" "+p[0]+" "+p[1]; }); return o; }
   return '<div class="path" style="height:'+y+'px"><svg class="line" width="300" height="'+y+'" aria-hidden="true"><path class="todo" d="'+d(pts)+'"/><path class="went" d="'+d(pts.slice(0,donePts))+'"/></svg>'+html+'</div>';
 }
+function post(body){
+  return fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,status:r.status,data:j}; }); });
+}
+/* Real check through the server; the small demo rule list is the fallback when no AI is connected. */
+function runCheck(){
+  var text=S.text; S.mode="checking"; S.sel=-1; S.note=""; render();
+  post({text:text}).then(function(r){
+    if(r.ok && r.data && Array.isArray(r.data.errors)){
+      S.errs=r.data.errors.map(function(e){ return {start:e.start,end:e.end,orig:e.orig,fix:e.fix,cat:CATS[e.cat]?e.cat:"boshqa",status:"open",hints:0,tries:0,answer:""}; });
+      S.ai=true;
+    } else {
+      if(r.status===413) S.note="Matn juda uzun: 1500 belgidan oshmasin.";
+      if(r.status===429) S.note="Juda tez-tez tekshiryapsiz. Bir daqiqadan keyin urinib ko'ring.";
+      S.errs=analyse(text); S.ai=false;
+    }
+  }).catch(function(){ S.errs=analyse(text); S.ai=false; }).then(function(){ if(S.mode==="checking"){ S.mode="review"; render(); } });
+}
+function runRegister(){
+  var R=REG[S.reg.set], texts=[0,1,2].map(function(j){ return (S.rt[j]||"").trim(); });
+  if(texts.some(function(t){return !t;})){ S.regnote="Avval uchala uslubda ham gap yozing."; render(); return; }
+  S.regbusy=true; S.regnote=""; render();
+  post({task:"register",idea:R.s[0],texts:texts}).then(function(r){
+    if(r.ok && r.data && Array.isArray(r.data.items)) S.regres=r.data.items;
+    else { S.regnote="Sun'iy intellekt hozir ulanmagan. Namuna bilan solishtiring."; S.rshow=true; }
+  }).catch(function(){ S.regnote="Sun'iy intellekt hozir ulanmagan. Namuna bilan solishtiring."; S.rshow=true; }).then(function(){ S.regbusy=false; render(); });
+}
 function fixedCount(){ return S.errs.filter(function(e){return e.status==="fixed";}).length; }
 
 /* ---------- views ---------- */
@@ -442,9 +427,12 @@ V.home = function(){
 
 V.doktor = function(){
   var h='<div class="head"><h1>Nutq doktori</h1><p class="lede">Matn tayyor javobni bermaydi: har bir xatoni maslahat yordamida o\'zingiz tuzatasiz.</p></div>';
+  if(S.mode==="checking"){
+    return h+'<section class="sheet page"><div class="script" style="opacity:.55">'+esc(S.text)+'</div></section><div class="foot"><span>Matn tekshirilmoqda…</span></div>';
+  }
   if(S.mode==="write"){
     return h+'<section class="sheet page"><textarea id="txt" aria-label="Rus tilidagi matningiz" placeholder="Matningizni shu yerga yozing…">'+esc(S.text)+'</textarea></section>'+
-    '<div class="foot"><span><span id="wc">'+words(S.text)+'</span> so\'z <span class="sample" style="margin-left:8px">Demo: sun\'iy intellekt hali ulanmagan, faqat namuna xatolar topiladi</span></span>'+
+    '<div class="foot"><span><span id="wc">'+words(S.text)+'</span> so\'z</span>'+
     '<span class="row"><button class="btn quiet" id="reset">Namuna matn</button><button class="btn" id="check">Matnni tekshirish</button></span></div>';
   }
   var total=S.errs.length, fx=fixedCount(), parts="", pos=0;
@@ -457,7 +445,7 @@ V.doktor = function(){
   parts+=esc(S.text.slice(pos));
   var note;
   if(total===0){
-    note='<aside class="sheet note ok"><div class="cat">Natija</div><h3>Xato topilmadi</h3><p>Demo tahlilchi faqat namuna matndagi olti turdagi xatoni taniydi. Haqiqiy tahlil sun\'iy intellekt ulangach ishlaydi.</p></aside>';
+    note='<aside class="sheet note ok"><div class="cat">Natija</div><h3>Xato topilmadi</h3><p>'+(S.ai?'Matningizda grammatik xato topilmadi.':'Demo tahlilchi faqat namuna matndagi olti turdagi xatoni taniydi. Haqiqiy tahlil sun\'iy intellekt ulangach ishlaydi.')+'</p></aside>';
   } else if(S.sel<0){
     note='<aside class="sheet note"><div class="cat">Natija</div><h3>'+total+' ta xato topildi</h3><p>Matndagi belgilangan joyni bosing. Avval maslahat olasiz, keyin tuzatishni o\'zingiz yozasiz.</p>'+
       (fx===total?'<p style="margin-top:14px"><a class="btn" href="#tarix" style="text-decoration:none;display:inline-block">Til tarixini ko\'rish</a></p>':'')+'</aside>';
@@ -482,7 +470,7 @@ V.doktor = function(){
   }
   return h+'<div class="desk"><div><section class="sheet page"><div class="script">'+parts+'</div></section>'+
     '<div class="foot"><span class="row"><span>'+fx+' / '+total+' tuzatildi</span><span class="meter" aria-hidden="true"><i style="width:'+(total?fx/total*100:0)+'%"></i></span></span>'+
-    '<button class="btn quiet" id="edit">Matnni tahrirlash</button></div></div>'+note+'</div>';
+    '<span class="row"><span class="sample">'+(S.ai?'Sun\'iy intellekt tahlili':'Demo tahlil: sun\'iy intellekt ulanmagan')+'</span><button class="btn quiet" id="edit">Matnni tahrirlash</button></span></div>'+(S.note?'<p class="msg">'+esc(S.note)+'</p>':'')+'</div>'+note+'</div>';
 };
 
 V.xatolar = function(){
@@ -498,7 +486,7 @@ V.xatolar = function(){
 
 V.mashqlar = function(){
   var node=S.node?nodeByKey(S.node):null;
-  var h='<div class="head"><span class="sample">Savollar bazasi: 72 ta qoralama gap, muallif tekshiruvidan o\'tmagan</span><h1 style="margin-top:10px">Mashqlar</h1><p class="lede">'+
+  var h='<div class="head"><span class="sample">Savollar bazasi: 127 ta qoralama gap, muallif tekshiruvidan o\'tmagan</span><h1 style="margin-top:10px">Mashqlar</h1><p class="lede">'+
     (node?'Bekat: '+esc(node.name)+', '+node.l+'. Kamida 75 foiz to\'g\'ri javob bilan bekat o\'tiladi.':'Erkin mashq: 9 ta savol, besh xil turda. Har bir to\'g\'ri javob uchun bitta yulduz olasiz.')+'</p></div>';
   if(!S.session.length) newSession();
   if(S.drill>=S.session.length){
@@ -550,7 +538,7 @@ V.tarix = function(){
     var t=TREND[k];
     rows+='<div class="catrow" title="'+esc(CATS[k].name)+': birinchi matnda '+t[0]+', oxirgisida '+t[1]+'"><span>'+esc(CATS[k].name)+'</span><span class="track"><i style="width:'+(t[1]/5*100)+'%"></i><b style="left:calc('+(t[0]/5*100)+'% - 1px)"></b></span><span class="n">'+t[0]+' → '+t[1]+'</span></div>';
   });
-  return '<div class="head"><span class="sample">Namuna ma\'lumotlar</span><h1 style="margin-top:10px">Mening til tarixim</h1><p class="lede">To\'rtta matn davomida xatolaringiz uch baravar kamaydi. Fe\'l turi hali o\'zgarmadi: keyingi mashqlar shu mavzuga qaratiladi.</p></div>'+
+  return '<div class="head"><span class="sample">Namuna ma\'lumotlar</span><h1 style="margin-top:10px">Mening til tarixim</h1>'+(window.self===window.top?'<button class="btn quiet" id="print" style="margin-top:10px">Pasportni chop etish</button>':'')+'<p class="lede">To\'rtta matn davomida xatolaringiz uch baravar kamaydi. Fe\'l turi hali o\'zgarmadi: keyingi mashqlar shu mavzuga qaratiladi.</p></div>'+
   '<div class="pass"><section class="sheet panel"><h2>100 so\'zga to\'g\'ri keladigan xatolar</h2><p class="sub">Har bir yozilgan matn bo\'yicha</p>'+
   '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="100 so\'zga xatolar: 14, 11, 8, 5"><line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+(H-pad)+'" y2="'+(H-pad)+'"/>'+bars+'</svg></section>'+
   '<section class="sheet panel"><h2>Xato turlari bo\'yicha</h2><p class="sub">Birinchi va oxirgi matndagi xatolar soni</p>'+rows+
@@ -569,16 +557,8 @@ V.tarix = function(){
   '<div><span>Turli so\'zlar soni</span><b>62 dan 81 gacha</b></div><div><span>Gapning o\'rtacha uzunligi</span><b>5,1 dan 7,4 so\'zgacha</b></div><div><span>O\'zi tuzatgan xatolar</span><b>23 tadan 19 tasi</b></div></div></section></div>';
 };
 
-var REG=[
- {idea:"Fikrga qo'shilmaslik", ord:[1,2,0], s:["По-моему, это не так.","Выражаю несогласие с данным мнением.","Данная точка зрения не находит достаточного подтверждения."]},
- {idea:"Talabalar kam kitob o'qiydi", ord:[2,0,1], s:["Сейчас студенты мало читают.","Администрация обращает внимание на низкую читательскую активность студентов.","Результаты опроса показывают снижение читательской активности студентов."]},
- {idea:"Yordam uchun minnatdorchilik", ord:[0,2,1], s:["Спасибо большое за помощь!","Выражаем благодарность за оказанную помощь.","Автор выражает признательность коллегам за помощь в проведении исследования."]}
-];
-var RNAME=["Kundalik","Rasmiy","Ilmiy"];
-var RWHY=["Kundalik uslub: sodda so'zlar, shaxsiy fikr, his-hayajon.","Rasmiy uslub: qolip iboralar (выражаю, оказанную), shaxssiz ohang.","Ilmiy uslub: atamalar, dalilga tayanish (результаты показывают), betaraf ohang."];
-var WORDS=[["расписание","dars jadvali"],["общежитие","yotoqxona"],["зачёт","sinov, zachyot"],["справка","ma'lumotnoma"],["стипендия","stipendiya"],["лекция","ma'ruza"],["преподаватель","o'qituvchi (oliy ta'limda)"],["конспект","qisqa yozuv, konspekt"],["пересдача","qayta topshirish"],["деканат","dekanat"]];
-var PILOT={rod:[58,80],predlog:[61,74],son:[66,85],kelishik:[42,63],vid:[40,52],harakat:[55,72],koprik:[57,70]};
-var SHARE={kelishik:24,vid:21,rod:17,predlog:14,harakat:10,koprik:8,son:6};
+var PILOT={rod:[58,80],predlog:[61,74],son:[66,85],kelishik:[42,63],vid:[40,52],harakat:[55,72],koprik:[57,70],jonli:[50,71],inkor:[62,80],kasb:[48,66],qaytim:[45,60],maqsad:[52,64],miqdor:[47,69],kopmos:[60,78],vaqt:[55,73]};
+var SHARE={kelishik:14,vid:13,rod:10,miqdor:9,predlog:8,qaytim:8,jonli:7,harakat:6,kopmos:6,koprik:5,inkor:4,kasb:4,vaqt:3,maqsad:2,son:1};
 
 V.uslublar = function(){
   var R=REG[S.reg.set], n=0, okAll=true;
@@ -591,9 +571,9 @@ V.uslublar = function(){
   });
   if(okAll){
     h+='<div class="why"><h3>Endi o\'zingiz yozing</h3><p style="margin-top:6px;color:var(--muted);font-size:14px">Shu fikrni uch uslubda ruscha yozing va nega shu so\'zlarni tanlaganingizni izohlang. Haqiqiy versiyada javobni sun\'iy intellekt baholaydi; bu yerda namuna bilan o\'zingiz solishtirasiz.</p>'+
-      RNAME.map(function(nm,j){ return '<label class="rg"><span>'+nm+'</span><textarea data-rt="'+j+'" rows="2">'+esc(S.rt[j]||"")+'</textarea>'+(S.rshow?'<em>Namuna: '+esc(R.s[j])+'</em>':'')+'</label>'; }).join("")+
+      RNAME.map(function(nm,j){ return '<label class="rg"><span>'+nm+'</span><textarea data-rt="'+j+'" rows="2">'+esc(S.rt[j]||"")+'</textarea>'+(S.regres&&S.regres[j]?'<em class="'+(S.regres[j].ok?'':'no')+'">'+(S.regres[j].ok?'Mos keladi. ':'Qayta ko\'rib chiqing. ')+esc(S.regres[j].comment)+'</em>':'')+(S.rshow?'<em>Namuna: '+esc(R.s[j])+'</em>':'')+'</label>'; }).join("")+(S.regnote?'<p class="msg">'+esc(S.regnote)+'</p>':'')+
       '<label class="rg"><span>Nega shu so\'zlarni tanladingiz?</span><textarea data-rt="3" rows="2">'+esc(S.rt[3]||"")+'</textarea></label>'+
-      '<div class="row" style="margin-top:14px">'+(S.rshow?'':'<button class="btn" id="regshow">Namuna bilan solishtirish</button>')+'<button class="btn '+(S.rshow?'':'quiet')+'" id="regnext">Keyingi fikr</button></div></div>';
+      '<div class="row" style="margin-top:14px">'+(S.regres||S.regbusy?'':'<button class="btn" id="regai">Sun\'iy intellekt bilan tekshirish</button>')+(S.regbusy?'<span>Tekshirilmoqda…</span>':'')+(S.rshow?'':'<button class="btn quiet" id="regshow">Namuna bilan solishtirish</button>')+'<button class="btn '+(S.rshow?'':'quiet')+'" id="regnext">Keyingi fikr</button></div></div>';
   }
   return h+'</section>';
 };
@@ -661,7 +641,7 @@ view.addEventListener("submit",function(ev){
 });
 view.addEventListener("click",function(ev){
   var t=ev.target.closest("button"); if(!t) return;
-  if(t.id==="check"){ S.errs=analyse(S.text); S.mode="review"; S.sel=-1; render(); }
+  if(t.id==="check"){ runCheck(); }
   else if(t.id==="reset"){ S.text=SAMPLE; render(); }
   else if(t.id==="edit"){ S.text=corrected(); S.mode="write"; S.errs=[]; S.sel=-1; render("txt"); }
   else if(t.dataset.i!==undefined){ S.sel=+t.dataset.i; render(S.errs[S.sel].status==="open"?"ans":null); }
@@ -680,13 +660,15 @@ view.addEventListener("click",function(ev){
   else if(t.id==="next"){ S.drill++; S.res=null; S.build=[]; if(S.drill>=S.session.length && S.node && passed()) S.done[S.node]=1; render(); }
   else if(t.dataset.reg){ var rr=t.dataset.reg.split(":"); if(S.reg.picks[+rr[0]]===undefined){ S.reg.picks[+rr[0]]=+rr[1]; if(rr[0]===rr[1]) S.stars++; render(); } }
   else if(t.id==="regshow"){ S.rshow=true; render(); }
-  else if(t.id==="regnext"){ S.reg={set:(S.reg.set+1)%REG.length,picks:{}}; S.rt=[]; S.rshow=false; render(); }
+  else if(t.id==="regai"){ runRegister(); }
+  else if(t.id==="print"){ window.print(); }
+  else if(t.id==="regnext"){ S.reg={set:(S.reg.set+1)%REG.length,picks:{}}; S.rt=[]; S.rshow=false; S.regres=null; S.regnote=""; render(); }
   else if(t.id==="retry"){ startNode(nodeByKey(S.node)); render(); }
   else if(t.dataset.node){ startNode(nodeByKey(t.dataset.node)); location.hash="#mashqlar"; }
   else if(t.id==="again"){ newSession(); render(); }
 });
 
-function start(d){ if(d && typeof d.text==="string"){ for(var k in d) S[k]=d[k]; } if(S.session.length && typeof S.session[0]!=="object"){ S.session=[]; S.res=null; S.build=[]; } render(); }
+function start(d){ if(d && typeof d.text==="string"){ for(var k in d) S[k]=d[k]; } if(S.session.length && typeof S.session[0]!=="object"){ S.session=[]; S.res=null; S.build=[]; } if(S.mode==="checking") S.mode="write"; S.regbusy=false; render(); }
 if(hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 </script>
 </body>
