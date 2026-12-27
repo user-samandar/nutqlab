@@ -95,7 +95,11 @@ async function ask(system, user) {
     }),
     signal: AbortSignal.timeout(25000),
   });
-  if (!r.ok) throw new Error("provider " + r.status);
+  if (!r.ok) {
+    // The provider's own error message (model not found, quota...) helps to fix settings. It holds no student text.
+    let why = ""; try { why = (await r.text()).slice(0, 300); } catch (e) {}
+    const err = new Error("provider " + r.status + " " + why.replace(/\s+/g, " ")); err.status = r.status; throw err;
+  }
   const j = await r.json();
   return parseJson(j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
 }
@@ -125,7 +129,7 @@ async function handler(req, res) {
   } catch (e) {
     // The text itself is never written to the log.
     console.error("analyze failed:", e && e.message);
-    return res.status(502).json({ error: "provider" });
+    return res.status(502).json({ error: "provider", status: (e && e.status) || 0 });
   }
 }
 
