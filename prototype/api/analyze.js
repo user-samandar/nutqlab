@@ -92,8 +92,10 @@ function validateRegister(data) {
 }
 
 // LLM_MODEL may list several models separated by commas: see _llm.js for how they share the work.
-async function ask(system, user) {
-  return (await L.ask(L.models(), system, user, { temperature: 0, timeout: 15000, stagger: 5000, deadline: Date.now() + 40000 })).data;
+async function ask(system, user, res) {
+  const r = await L.ask(L.models(), system, user, { temperature: 0, timeout: 15000, stagger: 5000, deadline: Date.now() + 40000 });
+  if (res) res.setHeader("X-Model", r.model);   // which model answered: useful when comparing them
+  return r.data;
 }
 
 async function handler(req, res) {
@@ -112,12 +114,12 @@ async function handler(req, res) {
       const texts = Array.isArray(body.texts) ? body.texts.slice(0, 3).map(function (t) { return String(t || "").slice(0, 300); }) : [];
       if (texts.length !== 3 || texts.some(function (t) { return !t.trim(); })) return res.status(400).json({ error: "texts" });
       const user = "Idea: " + String(body.idea || "").slice(0, 200) + "\n1 (everyday): " + texts[0] + "\n2 (official): " + texts[1] + "\n3 (academic): " + texts[2];
-      return res.status(200).json({ items: validateRegister(await ask(registerPrompt(), user)) });
+      return res.status(200).json({ items: validateRegister(await ask(registerPrompt(), user, res)) });
     }
     const text = typeof body.text === "string" ? body.text : "";
     if (!text.trim()) return res.status(400).json({ error: "empty" });
     if (text.length > MAX_CHARS) return res.status(413).json({ error: "too_long", max: MAX_CHARS });
-    return res.status(200).json({ errors: validate(text, await ask(checkPrompt(), text)) });
+    return res.status(200).json({ errors: validate(text, await ask(checkPrompt(), text, res)) });
   } catch (e) {
     // The text itself is never written to the log.
     console.error("analyze failed:", e && e.message);
