@@ -45,8 +45,7 @@ async function askModel(model, system, user, opt) {
 /* Asks the models in the given order and returns {data, model} from the first that answers.
    A model that fails hands over to the next at once; a model that is only slow gets company
    after opt.stagger ms, so one hanging model does not hold the reader up. */
-function ask(order, system, user, opt) {
-  opt = Object.assign({ temperature: 0, timeout: 20000, stagger: 6000 }, opt || {});
+function round(order, system, user, opt) {
   return new Promise(function (resolve, reject) {
     let next = 0, running = 0, done = false, last = new Error("provider");
     const timers = [];
@@ -67,6 +66,25 @@ function ask(order, system, user, opt) {
     }
     launch();
   });
+}
+
+/* Free tiers answer "busy" in bursts. When every model failed and time is left before
+   opt.deadline (a clock time in ms), the whole list is asked once more after a short pause. */
+async function ask(order, system, user, opt) {
+  opt = Object.assign({ temperature: 0, timeout: 20000, stagger: 6000, rounds: 2, deadline: 0 }, opt || {});
+  let last;
+  for (let r = 0; r < opt.rounds; r++) {
+    const o = Object.assign({}, opt);
+    if (opt.deadline) {
+      const left = opt.deadline - Date.now();
+      if (left < 6000) break;
+      o.timeout = Math.min(opt.timeout, left - 1000);
+    }
+    try { return await round(order, system, user, o); }
+    catch (e) { last = e; if (e.status && [404, 429, 500, 503].indexOf(e.status) < 0) break; }
+    await new Promise(function (z) { setTimeout(z, 1500); });
+  }
+  throw last || new Error("provider");
 }
 
 function configured() { return !!(process.env.LLM_API_KEY && process.env.LLM_BASE_URL && models().length); }

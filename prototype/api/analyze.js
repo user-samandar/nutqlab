@@ -93,7 +93,7 @@ function validateRegister(data) {
 
 // LLM_MODEL may list several models separated by commas: see _llm.js for how they share the work.
 async function ask(system, user) {
-  return (await L.ask(L.models(), system, user, { temperature: 0, timeout: 15000, stagger: 5000 })).data;
+  return (await L.ask(L.models(), system, user, { temperature: 0, timeout: 15000, stagger: 5000, deadline: Date.now() + 40000 })).data;
 }
 
 async function handler(req, res) {

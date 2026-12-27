@@ -122,12 +122,12 @@ async function handler(req, res) {
   if (C.ORDER.indexOf(cat) < 0 || !LEVELS[level]) return res.status(400).json({ error: "params" });
   const count = Math.max(1, Math.min(MAX_COUNT, parseInt(body.count, 10) || 5));
   const theme = THEMES.indexOf(String(body.theme || "")) >= 0 ? [String(body.theme)] : pick(THEMES, 4);
-  const order = L.models(), rejected = [];
+  const order = L.models(), rejected = [], deadline = Date.now() + 52000;
 
   try {
     // 1. write
     const wp = writePrompt(cat, level, Math.min(14, count * 2), theme);
-    const written = await L.ask(order, wp.system, wp.user, { temperature: 0.9, timeout: 30000, stagger: 10000 });
+    const written = await L.ask(order, wp.system, wp.user, { temperature: 0.9, timeout: 25000, stagger: 8000, deadline: deadline - 14000 });
     const raw = Array.isArray(written.data.items) ? written.data.items.slice(0, 24) : [];
 
     // 2. rules
@@ -145,7 +145,7 @@ async function handler(req, res) {
       const sp = solvePrompt(cand);
       // The whole request has about a minute. If no model can check in time, the candidates
       // still go to the reviewer, each one marked as not checked.
-      try { solved = await L.ask(solverOrder, sp.system, sp.user, { temperature: 0, timeout: 20000, stagger: 6000 }); }
+      try { solved = await L.ask(solverOrder, sp.system, sp.user, { temperature: 0, timeout: 20000, stagger: 5000, deadline: deadline }); }
       catch (e) { solverDown = true; console.error("solver failed:", e && e.message); }
     }
     const byN = {}; (Array.isArray(solved.data.items) ? solved.data.items : []).forEach(function (s) { if (s && s.n) byN[s.n] = s; });
