@@ -142,7 +142,7 @@ async function handler(req, res) {
     });
 
     // 3. solve, with a different model first when there is one
-    const solverOrder = order.length > 1 ? order.filter(function (m) { return m !== written.model; }).concat([written.model]) : order;
+    const solverOrder = order.filter(function (m) { return m.name !== written.model; }).concat(order.filter(function (m) { return m.name === written.model; }));
     let solved = { data: { items: [] }, model: "" }, solverDown = false;
     if (cand.length) {
       const sp = solvePrompt(cand);

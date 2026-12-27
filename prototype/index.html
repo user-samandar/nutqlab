@@ -326,14 +326,18 @@ function newSession(){
     var pool=[]; BANK.forEach(function(b,i){ if(b.l===L) pool.push(i); });
     for(var n=0;n<3;n++){ var i=pool.splice(Math.floor(Math.random()*pool.length),1)[0]; qs.push(mk(i,types[Math.floor(Math.random()*types.length)],n)); }
   });
-  S.session=prep(qs); S.drill=0; S.res=null; S.build=[]; S.gained=0; S.node=null;
+  S.session=prep(qs); S.drill=0; S.res=null; S.build=[]; S.gained=0; S.right=0; S.node=null;
 }
 function estimate(){
   var res=null;
   for(var i=0;i<LV.length;i++){ var t=S.lvl[LV[i]]; if(t[1]>=3 && t[0]/t[1]>=0.75) res=LV[i]; else break; }
   return res;
 }
-function stage(){ return Math.floor(S.stars/15)+1; }
+var STEP=30;   /* stars per stage */
+/* Harder questions give more: the level sets the base, writing or building the sentence adds one. */
+var LSTAR={A1:1,A2:2,B1:3};
+function starsFor(b,t){ return (LSTAR[b.l]||1)+((t==="type"||t==="order")?1:0); }
+function stage(){ return Math.floor(S.stars/STEP)+1; }
 function sent(b,w){ return b.q.replace("___",w); }
 function blankIdx(b){ var t=b.q.split(" "); for(var i=0;i<t.length;i++) if(t[i].indexOf("___")>=0) return i; return -1; }
 function wrongOf(i,k){ var b=BANK[i], w=b.o.filter(function(o){return o!==b.a;}); return w[k%w.length]; }
@@ -377,9 +381,9 @@ var PATH=(function(){
   return out;
 })();
 function nodeByKey(k){ return PATH.filter(function(n){return n.key===k;})[0]; }
-function startNode(n){ S.session=prep(n.qs); S.node=n.key; S.drill=0; S.res=null; S.build=[]; S.gained=0; }
-function passed(){ return S.session.length>0 && S.gained/S.session.length>=0.75; }
-function answer(ok,pick){ var b=BANK[S.session[S.drill].i]; S.res={ok:ok,pick:pick}; S.lvl[b.l][1]++; if(ok){ S.lvl[b.l][0]++; S.stars++; S.gained++; } render("next"); }
+function startNode(n){ S.session=prep(n.qs); S.node=n.key; S.drill=0; S.res=null; S.build=[]; S.gained=0; S.right=0; }
+function passed(){ return S.session.length>0 && (S.right||0)/S.session.length>=0.75; }
+function answer(ok,pick){ var b=BANK[S.session[S.drill].i]; S.res={ok:ok,pick:pick}; S.lvl[b.l][1]++; if(ok){ var g=starsFor(b,S.session[S.drill].t); S.lvl[b.l][0]++; S.stars+=g; S.gained+=g; S.right=(S.right||0)+1; S.res.g=g; } render("next"); }
 function pathHTML(){
   var OFF=[0,30,44,30,0,-30,-44,-30], cx=80, y=0, z=0, pts=[], donePts=0, html="", open=true, num=0;
   PATH.forEach(function(n,i){
@@ -516,7 +520,7 @@ V.mashqlar = function(){
     if(node){
       var ok=passed();
       return h+'<section class="sheet drill"><h2>'+(ok?'Bekat o\'tildi':'Bekat hali o\'tilmadi')+'</h2><p class="earn" style="margin-top:10px">★ +'+S.gained+' yulduz</p>'+
-        '<p style="margin:10px 0 20px">To\'g\'ri javoblar: '+S.gained+' / '+S.session.length+'. '+(ok?'Keyingi bekat ochildi.':'Bekatdan o\'tish uchun kamida 75 foiz kerak.')+'</p>'+
+        '<p style="margin:10px 0 20px">To\'g\'ri javoblar: '+(S.right||0)+' / '+S.session.length+'. '+(ok?'Keyingi bekat ochildi.':'Bekatdan o\'tish uchun kamida 75 foiz kerak.')+'</p>'+
         '<div class="row"><a class="btn" href="#home" style="text-decoration:none">O\'quv yo\'liga qaytish</a>'+(ok?'':'<button class="btn ghost" id="retry">Qayta urinish</button>')+'</div></section>';
     }
     var est=estimate();
@@ -542,7 +546,7 @@ V.mashqlar = function(){
       '<div class="chips">'+e.ord.filter(function(k){return S.build.indexOf(k)<0;}).map(function(k){ return '<button data-add="'+k+'"'+dis+'>'+esc(toks[k])+'</button>'; }).join("")+'</div>'+
       (r?'':'<div class="row" style="margin-top:16px"><button class="btn" id="ocheck"'+(S.build.length<toks.length?' disabled':'')+'>Tekshirish</button></div>');
   }
-  h+='<section class="sheet drill"><div class="row" style="justify-content:space-between;color:var(--muted);font-size:14px"><span>'+esc(c.name)+', '+b.l+'</span><span>'+(S.drill+1)+' / '+S.session.length+'</span></div><p class="task">'+KIND[e.t]+'</p>'+body;
+  h+='<section class="sheet drill"><div class="row" style="justify-content:space-between;color:var(--muted);font-size:14px"><span>'+esc(c.name)+', '+b.l+'</span><span>'+(S.drill+1)+' / '+S.session.length+'</span></div><p class="task">'+KIND[e.t]+' <span style="color:var(--muted);font-weight:400;white-space:nowrap">· ★ +'+starsFor(b,e.t)+'</span></p>'+body;
   if(r){
     h+='<div class="why"><p><b>'+(r.ok?'To\'g\'ri, +1 yulduz.':'Hali emas.')+'</b> To\'g\'ri gap: <span class="ru">'+esc(good)+'</span></p><p style="margin-top:6px">'+esc(c.rule)+'</p><div class="row" style="margin-top:14px"><button class="btn" id="next">'+(S.drill+1<S.session.length?'Keyingi savol':'Natijani ko\'rish')+'</button></div></div>';
   }
@@ -567,7 +571,7 @@ V.tarix = function(){
   '<section class="sheet panel"><h2>Xato turlari bo\'yicha</h2><p class="sub">Birinchi va oxirgi matndagi xatolar soni</p>'+rows+
   '<p class="key"><i></i>oxirgi matn<b></b>birinchi matn</p></section>'+
   (function(){
-    var est=estimate(), cells="", left=15-(S.stars%15);
+    var est=estimate(), cells="", left=STEP-(S.stars%STEP);
     LV.concat(["B2"]).forEach(function(L){
       var t=S.lvl[L], passed=t&&t[1]>=3&&t[0]/t[1]>=0.75&&LV.indexOf(L)<=LV.indexOf(est||"");
       cells+='<div class="'+(L===est?"cur":"")+'"><b>'+L+'</b><span>'+(t?t[0]+' / '+t[1]+' to\'g\'ri'+(passed?', o\'tildi':''):'savollar tayyorlanmoqda')+'</span></div>';
@@ -677,7 +681,8 @@ V.hisob = function(){
     return h+'<section class="sheet panel" style="max-width:640px"><h2>Yangi hisob</h2><p class="sub">Faqat tanlagan ismingiz, yulduzlar va o\'tilgan bekatlar saqlanadi. Haqiqiy ism-familiyangizni yozish shart emas: taxallus ham bo\'ladi. Ism reytingda hammaga ko\'rinadi. Hisobni istalgan payt o\'chirishingiz mumkin.</p>'+
       '<form id="regform" class="formrow"><input class="field" id="ac-name" maxlength="20" autocomplete="nickname" placeholder="Ismingiz yoki taxallus" aria-label="Ism"><button class="btn"'+(AC.busy?' disabled':'')+'>Boshlash</button></form></section>'+
       '<section class="sheet panel" style="max-width:640px"><h2>Hisobim bor</h2><p class="sub">Boshqa qurilmada ochilgan hisobga kirish uchun o\'sha qurilmadagi «Hisob kodi»ni kiriting.</p>'+
-      '<form id="codeform" class="formrow"><input class="field" id="ac-code" type="password" autocomplete="off" placeholder="Hisob kodi" aria-label="Hisob kodi"><button class="btn quiet"'+(AC.busy?' disabled':'')+'>Kirish</button></form></section>';
+      '<form id="codeform" class="formrow"><input class="field" id="ac-code" type="password" autocomplete="off" placeholder="Hisob kodi" aria-label="Hisob kodi"><button class="btn quiet"'+(AC.busy?' disabled':'')+'>Kirish</button></form></section>'+
+      '<section class="sheet panel" style="max-width:640px"><h2>Telegram orqali</h2><p class="sub">NutqLab botida hisobingiz bo\'lsa, botga <b>/sayt</b> buyrug\'ini yuboring: u saytga kirish havolasini beradi.</p></section>';
   }
   var rk=U.rank||{};
   return h+'<section class="sheet panel" style="max-width:640px"><h2>'+esc(U.name)+'</h2><p class="sub">★ '+S.stars+' yulduz · bugun ★ '+(U.today||0)+(rk.day?' · bugungi reytingda '+rk.day+'-o\'rin':'')+(rk.all?' · umumiy reytingda '+rk.all+'-o\'rin':'')+'</p>'+
@@ -860,7 +865,9 @@ view.addEventListener("click",function(ev){
 });
 
 function start(d){ if(d && typeof d.text==="string"){ for(var k in d) S[k]=d[k]; } if(S.session.length && typeof S.session[0]!=="object"){ S.session=[]; S.res=null; S.build=[]; } if(S.mode==="checking") S.mode="write"; S.regbusy=false;
-  if(U.id){ S.stars=U.stars||0; S.done={}; S.lvl={A1:[0,0],A2:[0,0],B1:[0,0]}; api(auth({action:"me"})).then(function(r){ if(r.ok){ applyProfile(r.data.profile,S.stars); U.doneN=Object.keys(S.done).length; render(); } else if(r.status===401){ signOut(); render(); } }); }
+  var mk=/^#k=([A-Za-z0-9_-]{10,40})$/.exec(location.hash);
+  if(mk){ history.replaceState(null,"","#hisob"); api({action:"tgcode",code:mk[1]}).then(function(r){ if(r.ok) signIn(r.data); else AC.note="Havola eskirgan yoki ishlatilgan. Botda /sayt buyrug'ini qayta yuboring."; render(); }); }
+  else if(U.id){ S.stars=U.stars||0; S.done={}; S.lvl={A1:[0,0],A2:[0,0],B1:[0,0]}; api(auth({action:"me"})).then(function(r){ if(r.ok){ applyProfile(r.data.profile,S.stars); U.doneN=Object.keys(S.done).length; render(); } else if(r.status===401){ signOut(); render(); } }); }
   render(); }
 if(hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 </script>

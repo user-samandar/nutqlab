@@ -7,6 +7,7 @@
    POST {action, ...}:
      register {name}                 -> {id, secret, profile}
      login    {code}                 -> {id, secret, profile}      code = id.secret
+     tgcode   {code}                 -> {id, secret, profile}      one-time code from the bot
      me       {id, secret}           -> {profile}
      sync     {id, secret, add, done}-> {profile}                  add = stars earned since last sync
      board    {period, id?}          -> {top, rank, stars, total}  period = day | week | all
@@ -78,6 +79,16 @@ async function handler(req, res) {
       return res.status(200).json({ id: u.id, secret: parts[1], profile: await profile(u) });
     }
 
+    // A one-time code from the bot's /sayt command signs the browser in to the chat's account.
+    if (b.action === "tgcode") {
+      const code = String(b.code || "");
+      const id = /^[A-Za-z0-9_-]{10,40}$/.test(code) ? await DB.one("GET", "tgcode:" + code) : null;
+      if (!id) return res.status(401).json({ error: "code" });
+      const secret = DB.token(18);
+      await DB.run([["DEL", "tgcode:" + code], ["HSET", "user:" + id, "hash", DB.sha(secret)]]);
+      return res.status(200).json({ id: id, secret: secret, profile: await profile({ id: id }) });
+    }
+
     const u = await load(b.id, b.secret);
     if (!u) return res.status(401).json({ error: "auth" });
     if (perUser(u.id)) return res.status(429).json({ error: "slow_down" });
@@ -131,3 +142,7 @@ async function handler(req, res) {
 }
 
 module.exports = handler;
+module.exports.NAME = NAME;
+module.exports.BAD = BAD;
+module.exports.nameKey = nameKey;
+module.exports.cleanName = cleanName;

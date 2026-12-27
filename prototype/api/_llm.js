@@ -1,8 +1,22 @@
 /* Shared call to an OpenAI-compatible provider. Files that start with "_" are not
    served as functions. Secrets come from the environment only. */
 
+/* The list of models to ask, in order. Each provider is one group of variables:
+   LLM_API_KEY / LLM_BASE_URL / LLM_MODEL, then LLM2_..., LLM3_... for other providers.
+   A MODEL variable may itself list several models of that provider, separated by commas.
+   LLM_ORDER (optional) reorders them by name, for example "llama-3.3-70b,gemini-3.5-flash-lite". */
 function models() {
-  return String(process.env.LLM_MODEL || "").split(",").map(function (m) { return m.trim(); }).filter(Boolean).slice(0, 3);
+  const out = [];
+  ["LLM", "LLM2", "LLM3"].forEach(function (p) {
+    const key = process.env[p + "_API_KEY"], base = String(process.env[p + "_BASE_URL"] || "").replace(/\/+$/, "");
+    if (!key || !base) return;
+    String(process.env[p + "_MODEL"] || "").split(",").map(function (m) { return m.trim(); }).filter(Boolean).forEach(function (m) {
+      out.push({ name: m, key: key, base: base });
+    });
+  });
+  const want = String(process.env.LLM_ORDER || "").split(",").map(function (m) { return m.trim(); }).filter(Boolean);
+  if (want.length) out.sort(function (x, y) { const i = want.indexOf(x.name), j = want.indexOf(y.name); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+  return out.slice(0, 5);
 }
 
 /* Models sometimes wrap the JSON in text or add something after it: take the first complete object. */
@@ -22,13 +36,12 @@ function parseJson(raw) {
   throw new Error("unfinished JSON in the answer");
 }
 
-async function askModel(model, system, user, opt) {
-  const base = String(process.env.LLM_BASE_URL || "").replace(/\/+$/, "");
-  const r = await fetch(base + "/chat/completions", {
+async function askModel(m, system, user, opt) {
+  const r = await fetch(m.base + "/chat/completions", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.LLM_API_KEY },
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + m.key },
     body: JSON.stringify({
-      model: model, temperature: opt.temperature,
+      model: m.name, temperature: opt.temperature,
       response_format: { type: "json_object" },
       messages: [{ role: "system", content: system }, { role: "user", content: user }],
     }),
@@ -55,10 +68,10 @@ function round(order, system, user, opt) {
       if (next < order.length) timers.push(setTimeout(launch, opt.stagger));
       askModel(model, system, user, opt).then(function (data) {
         if (done) return;
-        done = true; timers.forEach(clearTimeout); resolve({ data: data, model: model });
+        done = true; timers.forEach(clearTimeout); resolve({ data: data, model: model.name });
       }, function (e) {
         running--; last = e;
-        console.error("model " + model + " failed:", e && e.message);
+        console.error("model " + model.name + " failed:", e && e.message);
         if (done) return;
         if (next < order.length) launch();
         else if (running === 0) { done = true; timers.forEach(clearTimeout); reject(last); }
@@ -87,7 +100,7 @@ async function ask(order, system, user, opt) {
   throw last || new Error("provider");
 }
 
-function configured() { return !!(process.env.LLM_API_KEY && process.env.LLM_BASE_URL && models().length); }
+function configured() { return models().length > 0; }
 
 /* A small per-instance limiter: n calls per minute for one address. */
 function limiter(perMinute) {

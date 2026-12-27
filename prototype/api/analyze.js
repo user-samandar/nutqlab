@@ -104,7 +104,7 @@ async function handler(req, res) {
   // Only this site's own pages may call the function.
   const origin = req.headers.origin;
   if (origin) { try { if (new URL(origin).host !== req.headers.host) return res.status(403).json({ error: "origin" }); } catch (e) { return res.status(403).json({ error: "origin" }); } }
-  if (!process.env.LLM_API_KEY || !process.env.LLM_BASE_URL || !process.env.LLM_MODEL) return res.status(503).json({ error: "not_configured" });
+  if (!L.configured()) return res.status(503).json({ error: "not_configured" });
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (tooMany(ip)) return res.status(429).json({ error: "slow_down" });
 
