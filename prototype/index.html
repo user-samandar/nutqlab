@@ -125,6 +125,16 @@ main{padding:40px 48px 80px;max-width:1080px;width:100%;min-width:0}
 .fix{display:flex;gap:8px;margin-top:16px}
 .fix input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--serif);font-size:17px;background:var(--paper);color:var(--ink)}
 .msg{font-size:14px;margin-top:10px;color:var(--bordo)}
+.wholink{display:inline-block;margin-top:6px;font-size:13px;color:var(--bordo)}
+.field{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);width:100%;max-width:320px}
+.formrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tabs .btn[aria-pressed="true"]{background:var(--bordo);color:var(--paper);border-color:var(--bordo)}
+.lb{list-style:none;margin:0;padding:0}
+.lb li{display:grid;grid-template-columns:40px 1fr auto;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);align-items:center}
+.lb li.me{background:var(--bordo-soft);border-radius:8px;border-bottom-color:transparent;font-weight:600}
+.lb .pl{color:var(--muted);font-variant-numeric:tabular-nums}.lb .st{font-variant-numeric:tabular-nums;white-space:nowrap}
+.codebox{font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all;background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
 .gen .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
 .gen label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
 .gen select,.gen input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-width:120px}
@@ -240,12 +250,14 @@ main{padding:40px 48px 80px;max-width:1080px;width:100%;min-width:0}
       <a href="#mashqlar" data-v="mashqlar">Mashqlar</a>
       <a href="#uslublar" data-v="uslublar">Uslublar</a>
       <a href="#tarix" data-v="tarix">Til tarixim</a>
+      <a href="#reyting" data-v="reyting">Reyting</a>
+      <a href="#hisob" data-v="hisob">Hisob</a>
       <span class="navlab">Muallif uchun</span>
       <a href="#tekshiruv" data-v="tekshiruv">Tekshiruv</a>
       <a href="#pilot" data-v="pilot">Pilot hisoboti</a>
       <a href="#tadqiqot" data-v="tadqiqot">Tadqiqot</a>
     </nav>
-    <div class="who"><b>Rayhona</b><span id="stars"></span></div>
+    <div class="who"><b id="whoname">Mehmon</b><span id="stars"></span><a class="wholink" href="#hisob" id="wholink">Ism tanlash</a></div>
   </aside>
   <main id="view" tabindex="-1"></main>
 </div>
@@ -424,7 +436,7 @@ function fixedCount(){ return S.errs.filter(function(e){return e.status==="fixed
 var V = {};
 V.home = function(){
   var total=PATH.filter(function(n){return n.key;}).length, got=PATH.filter(function(n){return n.key&&S.done[n.key];}).length;
-  return '<div class="head"><span class="sample">Namuna ma\'lumotlar</span><h1 style="margin-top:10px">Salom, Rayhona</h1>'+
+  return '<div class="head">'+(U.id?'<h1>Salom, '+esc(U.name)+'</h1>':'<span class="sample">Namuna ma\'lumotlar: <a href="#hisob">ism tanlang</a>, natijalaringiz saqlanadi</span><h1 style="margin-top:10px">Salom, mehmon</h1>')+
   '<p class="lede">O\'quv yo\'lida '+total+' ta bekatdan '+got+' tasi o\'tilgan. Navbatdagi bekatni bosing yoki yangi matn yozing.</p></div>'+
   '<div class="home-grid"><section class="sheet pathbox"><h2>O\'quv yo\'li</h2><p class="sub">Har bir bekat bitta xato turi. Savollarning kamida 75 foiziga to\'g\'ri javob bersangiz, keyingisi ochiladi.</p>'+pathHTML()+'</section>'+
   '<div class="side"><section class="sheet next"><div><h2>Yangi matn yozish</h2>'+
@@ -590,6 +602,111 @@ V.uslublar = function(){
 };
 
 
+/* ---------- account, sync and leaderboard ---------- */
+var U={}; try{ U=JSON.parse(localStorage.getItem("nutqlab.user")||"{}")||{}; }catch(e){ U={}; }
+var AC={busy:false,note:"",show:false,sure:false,off:false}, LB={period:"day",data:null,busy:false,err:"",key:""};
+function usave(){ try{ if(U.id) localStorage.setItem("nutqlab.user",JSON.stringify(U)); else localStorage.removeItem("nutqlab.user"); }catch(e){} }
+function api(body){
+  return fetch("/api/user",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,status:r.status,data:j}; },function(){ return {ok:false,status:r.status,data:{}}; }); },function(){ return {ok:false,status:0,data:{}}; });
+}
+function auth(o){ o.id=U.id; o.secret=U.secret; return o; }
+/* The server's numbers replace the sample ones; stars earned since the request was sent are kept. */
+function applyProfile(p,sentAt){
+  var since=(sentAt===undefined)?0:Math.max(0,S.stars-sentAt);
+  U.name=p.name; U.stars=p.stars; U.hide=p.hide; U.tg=p.tg; U.rank=p.rank; U.today=p.today; usave();
+  S.stars=p.stars+since; (p.done||[]).forEach(function(k){ S.done[k]=1; });
+}
+function signIn(d){ U={id:d.id,secret:d.secret}; S.stars=0; S.done={}; S.lvl={A1:[0,0],A2:[0,0],B1:[0,0]}; S.gained=0; applyProfile(d.profile); AC.note=""; AC.show=false; LB.data=null; }
+function signOut(){ U={}; usave(); AC.show=false; AC.sure=false; LB.data=null; }
+var syncTimer=null, syncing=false;
+function syncSoon(){
+  if(!U.id||syncing||syncTimer) return;
+  var doneNow=Object.keys(S.done).length;
+  if(S.stars<=(U.stars||0) && doneNow===(U.doneN||0)) return;
+  syncTimer=setTimeout(function(){
+    syncTimer=null; syncing=true; var at=S.stars, add=Math.min(30,Math.max(0,S.stars-(U.stars||0)));
+    api(auth({action:"sync",add:add,done:Object.keys(S.done)})).then(function(r){
+      syncing=false;
+      if(r.ok){ U.doneN=Object.keys(S.done).length; applyProfile(r.data.profile,at); if(route()==="reyting") LB.data=null; paint(); if(S.stars>U.stars) syncSoon(); }
+      else if(r.status===401){ signOut(); render(); }
+    });
+  },1500);
+}
+function loadBoard(){
+  var key=LB.period+":"+(U.id||""); if(LB.busy||(LB.data&&LB.key===key)) return;
+  LB.busy=true; LB.err="";
+  api({action:"board",period:LB.period,id:U.id||""}).then(function(r){
+    LB.busy=false; LB.key=key;
+    if(r.ok) LB.data=r.data; else { LB.data={top:[],rank:0,stars:0,total:0}; LB.err=r.status===503?"Reyting hali yoqilmagan.":"Reytingni yuklab bo'lmadi. Birozdan keyin urinib ko'ring."; }
+    if(route()==="reyting") render();
+  });
+}
+function acctNote(r){ return r.status===503?"Hisoblar hali yoqilmagan.":r.status===429?"Juda tez. Bir daqiqadan keyin urinib ko'ring.":r.status===0?"Tarmoq xatosi.":"Xato yuz berdi. Qayta urinib ko'ring."; }
+function acctClick(t){
+  if(t.dataset.lb){ LB.period=t.dataset.lb; LB.data=null; render(); return true; }
+  if(t.id==="ac-show"){ AC.show=!AC.show; render(); return true; }
+  if(t.id==="ac-out"){ signOut(); AC.note="Bu qurilmada hisobdan chiqdingiz."; render(); return true; }
+  if(t.id==="ac-hide"){ api(auth({action:"hide",hide:!U.hide})).then(function(r){ if(r.ok){ applyProfile(r.data.profile,S.stars); LB.data=null; } else AC.note=acctNote(r); render(); }); return true; }
+  if(t.id==="ac-tg"){ AC.note=""; var w=window.open("","_blank"); api(auth({action:"tglink"})).then(function(r){ if(r.ok){ if(w) w.location=r.data.url; else location.href=r.data.url; } else { if(w) w.close(); AC.note=r.status===503?"Telegram bot hali ulanmagan.":acctNote(r); render(); } }); return true; }
+  if(t.id==="ac-del"){ if(!AC.sure){ AC.sure=true; render(); return true; } api(auth({action:"delete"})).then(function(r){ if(r.ok){ signOut(); S.stars=0; S.done={}; AC.note="Hisob va unga tegishli barcha ma'lumotlar o'chirildi."; } else AC.note=acctNote(r); render(); }); return true; }
+  return false;
+}
+function acctSubmit(id){
+  if(id==="regform"){
+    var name=document.getElementById("ac-name").value.replace(/\s+/g," ").trim();
+    if(name.length<2){ AC.note="Ism kamida 2 belgidan iborat bo'lsin."; render("ac-name"); return true; }
+    AC.busy=true; AC.note=""; render();
+    api({action:"register",name:name}).then(function(r){ AC.busy=false;
+      if(r.ok) signIn(r.data); else AC.note=r.status===409?"Bu ism band. Boshqasini tanlang.":r.status===400?"Ism 2–20 belgi: harflar, raqamlar va bo'sh joy.":acctNote(r);
+      render(); });
+    return true;
+  }
+  if(id==="codeform"){
+    var code=document.getElementById("ac-code").value.trim(); if(!code) return true;
+    AC.busy=true; AC.note=""; render();
+    api({action:"login",code:code}).then(function(r){ AC.busy=false; if(r.ok) signIn(r.data); else AC.note=r.status===401?"Kod noto'g'ri.":acctNote(r); render(); });
+    return true;
+  }
+  return false;
+}
+V.hisob = function(){
+  var h='<div class="head"><h1>Hisob</h1><p class="lede">Ism tanlang: yulduzlaringiz va o\'tgan bekatlaringiz saqlanadi, reytingda qatnashasiz. Parol kerak emas.</p></div>';
+  if(AC.note) h+='<p class="msg" style="margin:0 0 14px">'+esc(AC.note)+'</p>';
+  if(!U.id){
+    return h+'<section class="sheet panel" style="max-width:640px"><h2>Yangi hisob</h2><p class="sub">Faqat tanlagan ismingiz, yulduzlar va o\'tilgan bekatlar saqlanadi. Haqiqiy ism-familiyangizni yozish shart emas: taxallus ham bo\'ladi. Ism reytingda hammaga ko\'rinadi. Hisobni istalgan payt o\'chirishingiz mumkin.</p>'+
+      '<form id="regform" class="formrow"><input class="field" id="ac-name" maxlength="20" autocomplete="nickname" placeholder="Ismingiz yoki taxallus" aria-label="Ism"><button class="btn"'+(AC.busy?' disabled':'')+'>Boshlash</button></form></section>'+
+      '<section class="sheet panel" style="max-width:640px"><h2>Hisobim bor</h2><p class="sub">Boshqa qurilmada ochilgan hisobga kirish uchun o\'sha qurilmadagi «Hisob kodi»ni kiriting.</p>'+
+      '<form id="codeform" class="formrow"><input class="field" id="ac-code" type="password" autocomplete="off" placeholder="Hisob kodi" aria-label="Hisob kodi"><button class="btn quiet"'+(AC.busy?' disabled':'')+'>Kirish</button></form></section>';
+  }
+  var rk=U.rank||{};
+  return h+'<section class="sheet panel" style="max-width:640px"><h2>'+esc(U.name)+'</h2><p class="sub">★ '+S.stars+' yulduz · bugun ★ '+(U.today||0)+(rk.day?' · bugungi reytingda '+rk.day+'-o\'rin':'')+(rk.all?' · umumiy reytingda '+rk.all+'-o\'rin':'')+'</p>'+
+    '<div class="formrow"><a class="btn" href="#reyting" style="text-decoration:none">Reytingni ko\'rish</a><button class="btn quiet" id="ac-tg">'+(U.tg?'Telegram ulangan: qayta ulash':'Telegramni ulash')+'</button></div>'+
+    '<p class="sub">Telegram botda kunlik so\'z, tugmali mashqlar va matn tekshirish bor. Botdagi to\'g\'ri javoblar uchun ham yulduz beriladi.</p></section>'+
+    '<section class="sheet panel" style="max-width:640px"><h2>Sozlamalar</h2>'+
+    '<div class="formrow"><button class="btn quiet" id="ac-hide">'+(U.hide?'Reytingda ko\'rinish':'Reytingda ko\'rinmaslik')+'</button><span class="sub" style="margin:0">'+(U.hide?'Hozir ismingiz reytingda ko\'rinmaydi.':'Hozir ismingiz reytingda ko\'rinadi.')+'</span></div>'+
+    '<div class="formrow"><button class="btn quiet" id="ac-show">'+(AC.show?'Kodni yashirish':'Hisob kodini ko\'rsatish')+'</button><span class="sub" style="margin:0">Boshqa qurilmadan kirish uchun. Kodni hech kimga bermang: u parol o\'rnida.</span></div>'+
+    (AC.show?'<div class="codebox">'+esc(U.id+"."+U.secret)+'</div>':'')+
+    '<div class="formrow"><button class="btn quiet" id="ac-out">Bu qurilmada chiqish</button><button class="btn quiet" id="ac-del">'+(AC.sure?'Aniqmi? Hammasi o\'chadi: yana bosing':'Hisobni o\'chirish')+'</button></div></section>';
+};
+V.reyting = function(){
+  loadBoard();
+  var tabs=[["day","Bugun"],["week","Shu hafta"],["all","Umumiy"]];
+  var h='<div class="head"><h1>Reyting</h1><p class="lede">Yig\'ilgan yulduzlar bo\'yicha eng faol o\'quvchilar. Kunlik reyting yarim tunda, haftalik reyting dushanba kuni yangilanadi (Toshkent vaqti).</p></div>'+
+    '<section class="sheet panel" style="max-width:640px"><div class="tabs">'+tabs.map(function(t){ return '<button class="btn quiet" data-lb="'+t[0]+'" aria-pressed="'+(LB.period===t[0])+'">'+t[1]+'</button>'; }).join("")+'</div>';
+  if(LB.busy||!LB.data) h+='<p class="sub">Yuklanmoqda…</p>';
+  else if(LB.err) h+='<p class="msg">'+esc(LB.err)+'</p>';
+  else if(!LB.data.top.length) h+='<p class="sub">Bu davrda hali hech kim yulduz yig\'madi. Birinchi bo\'ling!</p>';
+  else {
+    h+='<ol class="lb">'+LB.data.top.map(function(r,i){ return '<li'+(r.me?' class="me"':'')+'><span class="pl">'+(i+1)+'</span><span>'+esc(r.name)+(r.me?' (siz)':'')+'</span><span class="st">★ '+r.stars+'</span></li>'; }).join("")+'</ol>';
+    if(LB.data.rank>LB.data.top.length) h+='<ol class="lb" style="margin-top:8px"><li class="me"><span class="pl">'+LB.data.rank+'</span><span>'+esc(U.name||"")+' (siz)</span><span class="st">★ '+LB.data.stars+'</span></li></ol>';
+    h+='<p class="sub" style="margin-top:12px">Jami qatnashchilar: '+LB.data.total+'</p>';
+  }
+  if(!U.id) h+='<p class="sub" style="margin-top:12px">Reytingda qatnashish uchun <a href="#hisob">ism tanlang</a>.</p>';
+  else if(U.hide) h+='<p class="sub" style="margin-top:12px">Siz reytingda ko\'rinmaslikni tanlagansiz. Buni <a href="#hisob">Hisob</a> sahifasida o\'zgartirish mumkin.</p>';
+  return h+'</section>';
+};
+
 /* ---------- question generator (review page) ---------- */
 var G={cat:ORDER[0],level:"A2",count:5,theme:"",busy:false,note:"",items:[],rejected:[],stats:null,needCode:false,code:""};
 try{ G.items=JSON.parse(localStorage.getItem("nutqlab.drafts")||"[]"); }catch(e){}
@@ -673,12 +790,17 @@ V.tadqiqot = function(){
 /* ---------- render and events ---------- */
 var view=document.getElementById("view");
 function route(){ var k=(location.hash||"#home").slice(1); return V[k]?k:"home"; }
+function paint(){
+  document.getElementById("stars2").textContent=(U.id?U.name+" · ":"")+"★ "+S.stars;
+  document.getElementById("stars").textContent="★ "+S.stars+" yulduz, "+stage()+"-bosqich";
+  document.getElementById("whoname").textContent=U.id?U.name:"Mehmon";
+  document.getElementById("wholink").textContent=U.id?"Hisob":"Ism tanlash";
+}
 function render(focus){
   var k=route();
   view.innerHTML=V[k]();
   document.querySelectorAll(".nav a").forEach(function(a){ if(a.dataset.v===k) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
-  document.getElementById("stars2").textContent="★ "+S.stars;
-  document.getElementById("stars").textContent="★ "+S.stars+" yulduz, "+stage()+"-bosqich";
+  paint(); syncSoon();
   if(focus){ var el=document.getElementById(focus); if(el) el.focus(); }
 }
 var rail=document.querySelector(".rail"), menuBtn=document.getElementById("menu");
@@ -698,6 +820,7 @@ view.addEventListener("change",function(ev){
 });
 view.addEventListener("submit",function(ev){
   ev.preventDefault();
+  if(acctSubmit(ev.target.id)) return;
   if(ev.target.id==="dform"){ var dv=norm(document.getElementById("dans").value); if(dv && !S.res) answer(dv===norm(BANK[S.session[S.drill].i].a),dv); return; }
   if(ev.target.id!=="fixform"||S.sel<0) return;
   var e=S.errs[S.sel], a=norm(document.getElementById("ans").value);
@@ -708,7 +831,7 @@ view.addEventListener("submit",function(ev){
 });
 view.addEventListener("click",function(ev){
   var t=ev.target.closest("button"); if(!t) return;
-  if(genClick(t)) return;
+  if(genClick(t)||acctClick(t)) return;
   if(t.id==="check"){ runCheck(); }
   else if(t.id==="reset"){ S.text=SAMPLE; render(); }
   else if(t.id==="edit"){ S.text=corrected(); S.mode="write"; S.errs=[]; S.sel=-1; render("txt"); }
@@ -736,7 +859,9 @@ view.addEventListener("click",function(ev){
   else if(t.id==="again"){ newSession(); render(); }
 });
 
-function start(d){ if(d && typeof d.text==="string"){ for(var k in d) S[k]=d[k]; } if(S.session.length && typeof S.session[0]!=="object"){ S.session=[]; S.res=null; S.build=[]; } if(S.mode==="checking") S.mode="write"; S.regbusy=false; render(); }
+function start(d){ if(d && typeof d.text==="string"){ for(var k in d) S[k]=d[k]; } if(S.session.length && typeof S.session[0]!=="object"){ S.session=[]; S.res=null; S.build=[]; } if(S.mode==="checking") S.mode="write"; S.regbusy=false;
+  if(U.id){ S.stars=U.stars||0; S.done={}; S.lvl={A1:[0,0],A2:[0,0],B1:[0,0]}; api(auth({action:"me"})).then(function(r){ if(r.ok){ applyProfile(r.data.profile,S.stars); U.doneN=Object.keys(S.done).length; render(); } else if(r.status===401){ signOut(); render(); } }); }
+  render(); }
 if(hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 </script>
 </body>
