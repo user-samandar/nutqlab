@@ -7,6 +7,7 @@
    The model only finds an error and names its category. Explanations and hints
    shown to the student come from content.js, written by the author. */
 const { CATS, ORDER, AI_HINT } = require("../content.js");
+const L = require("./_llm.js");
 
 const MAX_CHARS = 1500;      // about 200 words
 const MAX_ERRORS = 12;
@@ -90,42 +91,9 @@ function validateRegister(data) {
   return items.map(function (i) { return { ok: !!(i && i.ok), comment: String((i && i.comment) || "").slice(0, 240) }; });
 }
 
-// LLM_MODEL may list several models separated by commas. When one is busy, over its
-// quota or missing (503, 429, 404, 500) or too slow, the next one is tried.
+// LLM_MODEL may list several models separated by commas: see _llm.js for how they share the work.
 async function ask(system, user) {
-  const base = String(process.env.LLM_BASE_URL || "").replace(/\/+$/, "");
-  const models = String(process.env.LLM_MODEL || "").split(",").map(function (m) { return m.trim(); }).filter(Boolean).slice(0, 3);
-  let last = new Error("provider");
-  for (let i = 0; i < models.length; i++) {
-    try { return await askModel(base, models[i], system, user); }
-    catch (e) {
-      last = e;
-      const again = !e.status || [404, 429, 500, 503].indexOf(e.status) >= 0;
-      console.error("model " + models[i] + " failed:", e && e.message);
-      if (!again) break;
-    }
-  }
-  throw last;
-}
-
-async function askModel(base, model, system, user) {
-  const r = await fetch(base + "/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.LLM_API_KEY },
-    body: JSON.stringify({
-      model: model, temperature: 0,
-      response_format: { type: "json_object" },
-      messages: [{ role: "system", content: system }, { role: "user", content: user }],
-    }),
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!r.ok) {
-    // The provider's own error message (model not found, quota...) helps to fix settings. It holds no student text.
-    let why = ""; try { why = (await r.text()).slice(0, 300); } catch (e) {}
-    const err = new Error("provider " + r.status + " " + why.replace(/\s+/g, " ")); err.status = r.status; throw err;
-  }
-  const j = await r.json();
-  return parseJson(j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
+  return (await L.ask(L.models(), system, user, { temperature: 0, timeout: 15000, stagger: 5000 })).data;
 }
 
 async function handler(req, res) {

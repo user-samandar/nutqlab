@@ -126,8 +126,8 @@ async function handler(req, res) {
 
   try {
     // 1. write
-    const wp = writePrompt(cat, level, Math.min(20, count * 2 + 2), theme);
-    const written = await L.ask(order, wp.system, wp.user, { temperature: 0.9, timeout: 25000 });
+    const wp = writePrompt(cat, level, Math.min(14, count * 2), theme);
+    const written = await L.ask(order, wp.system, wp.user, { temperature: 0.9, timeout: 30000, stagger: 10000 });
     const raw = Array.isArray(written.data.items) ? written.data.items.slice(0, 24) : [];
 
     // 2. rules
@@ -140,8 +140,14 @@ async function handler(req, res) {
 
     // 3. solve, with a different model first when there is one
     const solverOrder = order.length > 1 ? order.filter(function (m) { return m !== written.model; }).concat([written.model]) : order;
-    let solved = { data: { items: [] }, model: "" };
-    if (cand.length) { const sp = solvePrompt(cand); solved = await L.ask(solverOrder, sp.system, sp.user, { temperature: 0, timeout: 25000 }); }
+    let solved = { data: { items: [] }, model: "" }, solverDown = false;
+    if (cand.length) {
+      const sp = solvePrompt(cand);
+      // The whole request has about a minute. If no model can check in time, the candidates
+      // still go to the reviewer, each one marked as not checked.
+      try { solved = await L.ask(solverOrder, sp.system, sp.user, { temperature: 0, timeout: 20000, stagger: 6000 }); }
+      catch (e) { solverDown = true; console.error("solver failed:", e && e.message); }
+    }
     const byN = {}; (Array.isArray(solved.data.items) ? solved.data.items : []).forEach(function (s) { if (s && s.n) byN[s.n] = s; });
 
     // 4. report
@@ -149,6 +155,7 @@ async function handler(req, res) {
     cand.forEach(function (it, i) {
       const s = byN[i + 1];
       let why = "";
+      if (solverDown) { if (items.length < count) items.push(Object.assign({}, it, { warn: ["unchecked"] })); return; }
       if (!s) why = "unchecked";
       else if (norm(s.answer) !== norm(it.a)) why = "key_disputed";
       else if (Array.isArray(s.also_ok) && s.also_ok.some(function (x) { return norm(x) !== norm(it.a) && it.o.map(norm).indexOf(norm(x)) >= 0; })) why = "two_answers";
@@ -162,7 +169,7 @@ async function handler(req, res) {
 
     return res.status(200).json({
       items: items, rejected: rejected.slice(0, 30),
-      stats: { asked: count, written: raw.length, passed_rules: cand.length, passed_solver: cand.length - rejected.filter(function (r) { return ["unchecked", "key_disputed", "two_answers", "unnatural"].indexOf(r.why) >= 0; }).length, writer: written.model, solver: solved.model, themes: theme },
+      stats: { asked: count, written: raw.length, passed_rules: cand.length, passed_solver: solverDown ? 0 : cand.length - rejected.filter(function (r) { return ["unchecked", "key_disputed", "two_answers", "unnatural"].indexOf(r.why) >= 0; }).length, writer: written.model, solver: solverDown ? "" : solved.model, themes: theme },
     });
   } catch (e) {
     console.error("generate failed:", e && e.message);
