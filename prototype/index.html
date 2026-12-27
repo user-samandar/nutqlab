@@ -125,6 +125,12 @@ main{padding:40px 48px 80px;max-width:1080px;width:100%;min-width:0}
 .fix{display:flex;gap:8px;margin-top:16px}
 .fix input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--serif);font-size:17px;background:var(--paper);color:var(--ink)}
 .msg{font-size:14px;margin-top:10px;color:var(--bordo)}
+.gen .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+.gen label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.gen select,.gen input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-width:120px}
+.gen .mini{padding:6px 10px;font-size:13px}
+.gen .warn{display:block;font-size:12px;color:var(--bordo);margin-top:2px}
+.gen details{margin-top:12px;font-size:14px}.gen summary{cursor:pointer;color:var(--muted)}
 .pair{margin-top:12px;font-family:var(--serif);border-top:1px solid var(--line);padding-top:12px}
 .pair span{display:block;color:var(--muted);font-family:var(--sans);font-size:13px}
 .meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;width:140px}
@@ -332,6 +338,10 @@ function mk(i,t,k){
 }
 function prep(qs){ return qs.map(function(e){ var c={i:e.i,t:e.t,w:e.w}; if(e.t==="order") c.ord=shuffled(sent(BANK[e.i],BANK[e.i].a).split(" ").length); return c; }); }
 var KIND={choice:"Bo'sh joyga mos so'zni tanlang",judge:"Bu gap to'g'rimi?",spot:"Xato so'zni toping va bosing",order:"So'zlardan to'g'ri gap tuzing",type:"Belgilangan so'zni tuzatib yozing"};
+/* Questions the reviewer approved on this device join the bank here, at its end. */
+var APPROVED=[]; try{ APPROVED=JSON.parse(localStorage.getItem("nutqlab.approved")||"[]"); }catch(e){ APPROVED=[]; }
+APPROVED=APPROVED.filter(function(b){ return b && CATS[b.c] && LV.indexOf(b.l)>=0 && typeof b.q==="string" && Array.isArray(b.o) && b.o.indexOf(b.a)>=0; });
+var BASE_N=BANK.length; APPROVED.forEach(function(b){ BANK.push({c:b.c,l:b.l,q:b.q,o:b.o,a:b.a}); });
 var PATH=(function(){
   var out=[];
   function pick(arr,start,n){ var o=[]; for(var j=0;j<n && j<arr.length;j++) o.push(arr[(start+j*3)%arr.length]); return o.filter(function(v,k){return o.indexOf(v)===k;}); }
@@ -579,8 +589,60 @@ V.uslublar = function(){
   return h+'</section>';
 };
 
+
+/* ---------- question generator (review page) ---------- */
+var G={cat:ORDER[0],level:"A2",count:5,theme:"",busy:false,note:"",items:[],rejected:[],stats:null,needCode:false,code:""};
+try{ G.items=JSON.parse(localStorage.getItem("nutqlab.drafts")||"[]"); }catch(e){}
+var GTHEMES=[["","Aralash mavzular"],["family","Oila"],["school and lessons","Maktab va darslar"],["university life","Universitet"],["city and transport","Shahar va transport"],["food and the bazaar","Ovqat va bozor"],["health","Salomatlik"],["weather and seasons","Ob-havo va fasllar"],["sport","Sport"],["travel in Uzbekistan","O'zbekiston bo'ylab sayohat"],["work and professions","Ish va kasblar"],["home and chores","Uy ishlari"],["holidays and guests","Bayram va mehmonlar"],["shopping","Xaridlar"],["friends and free time","Do'stlar va bo'sh vaqt"],["phone and internet","Telefon va internet"],["nature and the village","Tabiat va qishloq"]];
+var GWHY={format:"format noto'g'ri",gap:"bo'sh joy bitta emas",latin:"lotin harflari bor",options:"variantlar yaroqsiz",key:"javob variantlar ichida yo'q",length:"uzunligi bu darajaga mos emas",repeat:"bazadagi gapga juda o'xshash",unchecked:"tekshiruvchi javob bermadi",key_disputed:"tekshiruvchi model boshqa javobni tanladi",two_answers:"ikkita variant ham to'g'ri bo'lishi mumkin",unnatural:"gap tabiiy emas"};
+function gsave(){ try{ localStorage.setItem("nutqlab.drafts",JSON.stringify(G.items)); localStorage.setItem("nutqlab.approved",JSON.stringify(APPROVED)); }catch(e){} }
+function gwarn(w){ var p=String(w).split(":"); return p[0]==="level"?"tekshiruvchi darajani "+p[1]+" deb baholadi":(CATS[p[1]]?"tekshiruvchi turini «"+CATS[p[1]].name+"» deb baholadi":w); }
+function genPanel(){
+  function opt(v,t,cur){ return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(t)+'</option>'; }
+  var h='<section class="sheet panel wide gen"><h2>Yangi savollar generatori</h2><p class="sub">Sun\'iy intellekt yangi savollar yozadi, ikkinchi model ularni javobni ko\'rmasdan yechib tekshiradi. Talabalar faqat siz qabul qilgan savollarni ko\'radi.</p>'+
+    '<div class="ctl"><label>Xato turi<select id="g-cat">'+ORDER.map(function(k){return opt(k,CATS[k].name,G.cat);}).join("")+'</select></label>'+
+    '<label>Daraja<select id="g-level">'+LV.map(function(l){return opt(l,l,G.level);}).join("")+'</select></label>'+
+    '<label>Soni<select id="g-count">'+[3,5,10].map(function(n){return opt(String(n),n+" ta",String(G.count));}).join("")+'</select></label>'+
+    '<label>Mavzu<select id="g-theme">'+GTHEMES.map(function(t){return opt(t[0],t[1],G.theme);}).join("")+'</select></label>'+
+    (G.needCode?'<label>Tekshiruvchi kodi<input id="g-code" type="password" autocomplete="off" value="'+esc(G.code)+'"></label>':'')+
+    '<button class="btn" id="gen-run"'+(G.busy?' disabled':'')+'>'+(G.busy?'Yaratilmoqda… (1 daqiqagacha)':'Savollar yaratish')+'</button></div>'+
+    (G.note?'<p class="msg">'+esc(G.note)+'</p>':'');
+  if(G.stats) h+='<p class="sub">Yozildi: '+G.stats.written+' · qoidalardan o\'tdi: '+G.stats.passed_rules+' · tekshiruvchidan o\'tdi: '+G.stats.passed_solver+' · yozgan model: '+esc(G.stats.writer)+' · tekshirgan model: '+esc(G.stats.solver)+'</p>';
+  if(G.items.length) h+='<div class="scroll"><table class="tbl"><tr><th>Tur</th><th>Daraja</th><th>Gap</th><th>Variantlar</th><th>Javob</th><th></th></tr>'+
+    G.items.map(function(b,i){ return '<tr><td>'+esc(CATS[b.c].name)+'</td><td>'+b.l+'</td><td class="ru">'+esc(b.q)+(b.warn||[]).map(function(w){return '<span class="warn">'+esc(gwarn(w))+'</span>';}).join("")+'</td><td class="ru">'+esc(b.o.join(" / "))+'</td><td class="ru"><b>'+esc(b.a)+'</b></td><td style="white-space:nowrap"><button class="btn mini" data-gok="'+i+'">Qabul</button> <button class="btn quiet mini" data-gno="'+i+'">Rad</button></td></tr>'; }).join("")+'</table></div>';
+  if(G.rejected.length) h+='<details><summary>Avtomatik rad etilganlar: '+G.rejected.length+' ta</summary><div class="scroll"><table class="tbl"><tr><th>Gap</th><th>Javob</th><th>Sabab</th></tr>'+
+    G.rejected.map(function(r){ return '<tr><td class="ru">'+esc(r.q)+'</td><td class="ru">'+esc(r.a)+(r.solver?' → '+esc(r.solver):'')+'</td><td>'+esc(GWHY[r.why]||r.why)+'</td></tr>'; }).join("")+'</table></div></details>';
+  h+='<p class="sub" style="margin-top:14px">Qabul qilingan: <b>'+APPROVED.length+'</b> ta. Ular hozircha faqat shu qurilmada mashqlarga qo\'shiladi (sahifani yangilagach). Hamma talabalar uchun qo\'shish uchun faylni yuklab, dasturchiga yuboring.</p>'+
+    '<div class="ctl"><button class="btn quiet" id="gen-export"'+(APPROVED.length?'':' disabled')+'>Qabul qilinganlarni yuklab olish</button><button class="btn quiet" id="gen-clear"'+((APPROVED.length||G.items.length)?'':' disabled')+'>Hammasini tozalash</button></div></section>';
+  return h;
+}
+function runGen(){
+  if(G.busy) return; G.busy=true; G.note=""; render();
+  fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cat:G.cat,level:G.level,count:G.count,theme:G.theme,code:G.code})})
+    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,status:r.status,data:j}; },function(){ return {ok:false,status:r.status,data:{}}; }); })
+    .then(function(r){
+      G.busy=false;
+      if(r.ok){ var have=G.items.concat(APPROVED).map(function(b){return b.q;}); var fresh=(r.data.items||[]).filter(function(b){return have.indexOf(b.q)<0;});
+        G.items=fresh.concat(G.items); G.rejected=r.data.rejected||[]; G.stats=r.data.stats||null; if(!fresh.length) G.note="Bu safar tekshiruvdan o'tgan yangi savol chiqmadi. Yana urinib ko'ring."; gsave(); }
+      else if(r.status===401){ G.needCode=true; G.note="Tekshiruvchi kodini kiriting."; }
+      else if(r.status===429){ G.note="Juda tez. Bir daqiqadan keyin urinib ko'ring."; }
+      else if(r.status===503){ G.note="Sun'iy intellekt ulanmagan."; }
+      else { G.note="Model javob bermadi. Birozdan keyin urinib ko'ring."; }
+      render();
+    },function(){ G.busy=false; G.note="Tarmoq xatosi."; render(); });
+}
+function genClick(t){
+  if(t.id==="gen-run"){ runGen(); return true; }
+  if(t.dataset.gok!==undefined){ var b=G.items.splice(+t.dataset.gok,1)[0]; if(b){ APPROVED.push({c:b.c,l:b.l,q:b.q,o:b.o,a:b.a}); gsave(); } render(); return true; }
+  if(t.dataset.gno!==undefined){ G.items.splice(+t.dataset.gno,1); gsave(); render(); return true; }
+  if(t.id==="gen-export"){ var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({approved:APPROVED},null,1)],{type:"application/json"})); a.download="nutqlab-approved.json"; document.body.appendChild(a); a.click(); a.remove(); return true; }
+  if(t.id==="gen-clear"){ if(t.dataset.sure){ APPROVED.length=0; G.items=[]; G.rejected=[]; G.stats=null; gsave(); render(); } else { t.dataset.sure="1"; t.textContent="Aniqmi? Yana bosing"; } return true; }
+  return false;
+}
+
 V.tekshiruv = function(){
   var h='<div class="head"><h1>Muallif tekshiruvi</h1><p class="lede">Saytdagi barcha matnlar shu yerda bir joyda. Hammasi dasturchi tomonidan yozilgan qoralama: har bir qatorni tekshirib, tuzatish yoki almashtirish kerak.</p></div>';
+  h+=genPanel();
   h+='<section class="sheet panel wide"><h2>1. Xato turlari, izohlar va maslahatlar</h2><p class="sub">'+ORDER.length+' ta tur. Izoh va maslahatlar o\'zbek tilida to\'g\'ri va tushunarlimi?</p><div class="scroll"><table class="tbl"><tr><th>Tur</th><th>Izoh</th><th>1-maslahat</th><th>2-maslahat</th><th>Qoida</th></tr>'+
     ORDER.map(function(k){ var c=CATS[k]; return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.why)+'</td><td>'+esc(c.h1)+'</td><td>'+esc(c.h2)+'</td><td>'+esc(c.rule)+'</td></tr>'; }).join("")+'</table></div></section>';
   h+='<section class="sheet panel wide"><h2>2. Kartochkalar</h2><p class="sub">Xato gap, to\'g\'ri gap va o\'zbekcha taqqoslash</p><div class="scroll"><table class="tbl"><tr><th>Tur</th><th>Xato</th><th>To\'g\'ri</th><th>O\'zbekcha</th></tr>'+
@@ -630,6 +692,10 @@ view.addEventListener("input",function(ev){
   if(ev.target.dataset.rt!==undefined) S.rt[+ev.target.dataset.rt]=ev.target.value;
   if(ev.target.id==="ans" && S.sel>=0) S.errs[S.sel].answer=ev.target.value;
 });
+view.addEventListener("change",function(ev){
+  var id=ev.target.id;
+  if(id==="g-cat") G.cat=ev.target.value; else if(id==="g-level") G.level=ev.target.value; else if(id==="g-count") G.count=+ev.target.value; else if(id==="g-theme") G.theme=ev.target.value; else if(id==="g-code") G.code=ev.target.value;
+});
 view.addEventListener("submit",function(ev){
   ev.preventDefault();
   if(ev.target.id==="dform"){ var dv=norm(document.getElementById("dans").value); if(dv && !S.res) answer(dv===norm(BANK[S.session[S.drill].i].a),dv); return; }
@@ -642,6 +708,7 @@ view.addEventListener("submit",function(ev){
 });
 view.addEventListener("click",function(ev){
   var t=ev.target.closest("button"); if(!t) return;
+  if(genClick(t)) return;
   if(t.id==="check"){ runCheck(); }
   else if(t.id==="reset"){ S.text=SAMPLE; render(); }
   else if(t.id==="edit"){ S.text=corrected(); S.mode="write"; S.errs=[]; S.sel=-1; render("txt"); }
