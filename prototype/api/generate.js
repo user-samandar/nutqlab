@@ -59,7 +59,7 @@ function writePrompt(cat, level, n, themes) {
       "Typical learner mistake: \"" + card.bad + "\" instead of \"" + card.good + "\".\n" +
       "Level " + LEVELS[level].text + "\n" +
       "Rules for each question:\n" +
-      "- q: one natural Russian sentence with exactly one gap written as ___ (three underscores);\n" +
+      "- q: one natural Russian sentence with exactly one gap written as ___ (three underscores), ending with its punctuation mark and nothing after it; never write the answer inside q;\n" +
       "- o: 2 to 4 options, each 1-3 words, all forms of the same word or the same small set, differing only in the feature being trained;\n" +
       "- a: the one correct option, copied exactly from o;\n" +
       "- every other option must be clearly WRONG in this sentence for an educated native speaker, not merely less common; " +
@@ -96,6 +96,9 @@ function solvePrompt(items) {
 function structural(raw, level, cat, seen) {
   if (!raw || typeof raw.q !== "string" || !Array.isArray(raw.o) || typeof raw.a !== "string") return { no: "format" };
   const it = { c: cat, l: level, q: raw.q.trim().replace(/_{2,}/g, "___"), o: raw.o.map(function (x) { return String(x).trim(); }), a: raw.a.trim() };
+  // A weaker model sometimes repeats an option after the sentence ("... пять ___. гостей"): cut it off.
+  const tail = it.q.match(/^(.*[.!?])\s+([^.!?]{1,40})$/);
+  if (tail && tail[1].indexOf("___") >= 0 && it.o.map(norm).indexOf(norm(tail[2])) >= 0) it.q = tail[1];
   if (it.q.split("___").length !== 2) return { no: "gap" };
   if (/[A-Za-z]/.test(it.q + it.o.join(""))) return { no: "latin" };
   if (it.q.length > 160 || !/[.!?]$/.test(it.q)) return { no: "format" };
@@ -127,7 +130,7 @@ async function handler(req, res) {
   try {
     // 1. write
     const wp = writePrompt(cat, level, Math.min(14, count * 2), theme);
-    const written = await L.ask(order, wp.system, wp.user, { temperature: 0.9, timeout: 25000, stagger: 8000, deadline: deadline - 14000 });
+    const written = await L.ask(order, wp.system, wp.user, { temperature: 0.7, timeout: 25000, stagger: 8000, deadline: deadline - 14000 });
     const raw = Array.isArray(written.data.items) ? written.data.items.slice(0, 24) : [];
 
     // 2. rules
