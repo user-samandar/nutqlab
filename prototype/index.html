@@ -433,7 +433,8 @@ V.doktor = function(){
   if(S.mode==="write"){
     return h+'<section class="sheet page"><textarea id="txt" aria-label="Rus tilidagi matningiz" placeholder="Matningizni shu yerga yozing…">'+esc(S.text)+'</textarea></section>'+
     '<div class="foot"><span><span id="wc">'+words(S.text)+'</span> so\'z</span>'+
-    '<span class="row"><button class="btn quiet" id="reset">Namuna matn</button><button class="btn" id="check">Matnni tekshirish</button></span></div>';
+    '<span class="row"><button class="btn quiet" id="reset">Namuna matn</button><button class="btn" id="check">Matnni tekshirish</button></span></div>'+
+    '<p class="msg">Tekshirish uchun matn sun\'iy intellekt xizmatiga (Google Gemini) yuboriladi va xizmatni yaxshilash uchun ishlatilishi mumkin. Matnga ism, telefon raqami yoki boshqa shaxsiy ma\'lumot yozmang.</p>';
   }
   var total=S.errs.length, fx=fixedCount(), parts="", pos=0;
   S.errs.forEach(function(e,i){
