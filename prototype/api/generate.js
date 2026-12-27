@@ -151,7 +151,17 @@ async function handler(req, res) {
       try { solved = await L.ask(solverOrder, sp.system, sp.user, { temperature: 0, timeout: 20000, stagger: 5000, deadline: deadline }); }
       catch (e) { solverDown = true; console.error("solver failed:", e && e.message); }
     }
-    const byN = {}; (Array.isArray(solved.data.items) ? solved.data.items : []).forEach(function (s) { if (s && s.n) byN[s.n] = s; });
+    // Models do not always keep to the asked shape: find the list, and number by position when "n" is missing.
+    let list = Array.isArray(solved.data) ? solved.data : solved.data.items;
+    if (!Array.isArray(list)) { list = []; Object.keys(solved.data || {}).forEach(function (k) { if (!list.length && Array.isArray(solved.data[k])) list = solved.data[k]; }); }
+    const byN = {};
+    list.forEach(function (s, i) {
+      if (!s || typeof s !== "object") return;
+      let n = parseInt(s.n !== undefined ? s.n : (s.number !== undefined ? s.number : s.id), 10);
+      if (!(n >= 1 && n <= cand.length)) n = list.length === cand.length ? i + 1 : 0;
+      if (!n || byN[n]) return;
+      byN[n] = { answer: s.answer !== undefined ? s.answer : s.correct, also_ok: s.also_ok || s.also_acceptable || [], natural: s.natural, level: s.level, category_id: s.category_id };
+    });
 
     // 4. report
     const items = [];
@@ -172,7 +182,7 @@ async function handler(req, res) {
 
     return res.status(200).json({
       items: items, rejected: rejected.slice(0, 30),
-      stats: { asked: count, written: raw.length, passed_rules: cand.length, passed_solver: solverDown ? 0 : cand.length - rejected.filter(function (r) { return ["unchecked", "key_disputed", "two_answers", "unnatural"].indexOf(r.why) >= 0; }).length, writer: written.model, solver: solverDown ? "" : solved.model, themes: theme },
+      stats: { asked: count, written: raw.length, passed_rules: cand.length, passed_solver: solverDown ? 0 : cand.length - rejected.filter(function (r) { return ["unchecked", "key_disputed", "two_answers", "unnatural"].indexOf(r.why) >= 0; }).length, solver_answers: Object.keys(byN).length, writer: written.model, solver: solverDown ? "" : solved.model, themes: theme },
     });
   } catch (e) {
     console.error("generate failed:", e && e.message);
