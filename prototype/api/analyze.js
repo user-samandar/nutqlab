@@ -83,17 +83,34 @@ function validateRegister(data) {
   return items.map(function (i) { return { ok: !!(i && i.ok), comment: String((i && i.comment) || "").slice(0, 240) }; });
 }
 
+// LLM_MODEL may list several models separated by commas. When one is busy, over its
+// quota or missing (503, 429, 404, 500) or too slow, the next one is tried.
 async function ask(system, user) {
   const base = String(process.env.LLM_BASE_URL || "").replace(/\/+$/, "");
+  const models = String(process.env.LLM_MODEL || "").split(",").map(function (m) { return m.trim(); }).filter(Boolean).slice(0, 3);
+  let last = new Error("provider");
+  for (let i = 0; i < models.length; i++) {
+    try { return await askModel(base, models[i], system, user); }
+    catch (e) {
+      last = e;
+      const again = !e.status || [404, 429, 500, 503].indexOf(e.status) >= 0;
+      console.error("model " + models[i] + " failed:", e && e.message);
+      if (!again) break;
+    }
+  }
+  throw last;
+}
+
+async function askModel(base, model, system, user) {
   const r = await fetch(base + "/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.LLM_API_KEY },
     body: JSON.stringify({
-      model: process.env.LLM_MODEL, temperature: 0,
+      model: model, temperature: 0,
       response_format: { type: "json_object" },
       messages: [{ role: "system", content: system }, { role: "user", content: user }],
     }),
-    signal: AbortSignal.timeout(25000),
+    signal: AbortSignal.timeout(15000),
   });
   if (!r.ok) {
     // The provider's own error message (model not found, quota...) helps to fix settings. It holds no student text.
