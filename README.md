@@ -53,6 +53,11 @@ Stars are counted in the browser, so the leaderboard is for motivation, not for 
   `SP_HINT` (what each tip means, for the model). All drafts awaiting the author's review;
   they are listed on the review page.
 - No stars for this exercise: a general model's ear is an impression, not a measurement.
+- First trial with synthetic recordings: `docs/SPEAKING.md`. Words left out or changed were
+  found every time; mispronounced sounds and wrong stress mostly were not, and 8 of the
+  model's 13 pronunciation tips were wrong. So the model's tips are hidden from learners
+  (a reviewer can switch them on for their own browser on the review page).
+- `tests/audio/`: the synthetic recordings used in that trial, `tests/speak_samples.json`: what each says.
 
 A voice is personal data, so:
 
@@ -64,5 +69,5 @@ A voice is personal data, so:
   personal information should not be sent to the unpaid tier, and that the API is for
   adults (18+). Before inviting learners, turn billing on for the Google project (paid tier)
   and update the consent text, or keep the page off with `SPEAK=off`.
-- Limits: 6 recordings a minute and 40 a day for one address, `SPEAK_DAILY` (default 200)
+- Limits: 6 recordings a minute and 60 a day for one address, `SPEAK_DAILY` (default 200)
   for the whole site.
