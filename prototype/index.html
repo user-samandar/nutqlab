@@ -736,10 +736,10 @@ V.reyting = function(){
    The browser records raw sound, turns it into a small WAV (mono, 16 kHz) and sends it to
    /api/speak with the sentence's number. Nothing is recorded before the learner agrees, and
    the recording is not kept in the browser after it is sent. */
-var SP={level:"A1",i:0,st:"idle",res:null,note:"",marks:false,ok:false,tok:0};
+var SP={level:"A1",i:0,st:"idle",res:null,note:"",marks:false,ok:false,tips:false,tok:0};
 var REC={ctx:null,stream:null,src:null,node:null,chunks:[],n:0,t0:0,timer:null};
 var SP_MAX=12;   /* seconds: the longest sentence takes about half of that */
-try{ SP.ok=localStorage.getItem("nutqlab.voiceok")==="1"; }catch(e){}
+try{ SP.ok=localStorage.getItem("nutqlab.voiceok")==="1"; SP.tips=localStorage.getItem("nutqlab.voicetips")==="1"; }catch(e){}
 function spList(){ var a=[]; SPEAK.forEach(function(x,i){ if(x.l===SP.level) a.push(i); }); return a; }
 function spId(){ var l=spList(); return l[SP.i%l.length]; }
 function spPlain(s){ return s.replace(/\u0301/g,""); }
@@ -836,7 +836,7 @@ function spStop(){
       if(SP.st!=="busy"||SP.tok!==tok) return;   /* the learner moved on */
       SP.st="idle";
       if(r.ok && r.data && Array.isArray(r.data.words)) SP.res=r.data;
-      else SP.note=r.status===429?(r.data.error==="daily"?"Bugungi ovozli tekshiruvlar tugadi. Ertaga davom eting.":r.data.error==="daily_you"?"Bugun siz uchun ovozli tekshiruvlar tugadi (kuniga 40 ta). Ertaga davom eting.":"Juda tez. Bir daqiqadan keyin urinib ko'ring."):
+      else SP.note=r.status===429?(r.data.error==="daily"?"Bugungi ovozli tekshiruvlar tugadi. Ertaga davom eting.":r.data.error==="daily_you"?"Bugun siz uchun ovozli tekshiruvlar tugadi (kuniga 60 ta). Ertaga davom eting.":"Juda tez. Bir daqiqadan keyin urinib ko'ring."):
         r.status===503?"Ovozli tekshiruv hozir ulanmagan.":r.status===502?"Model hozir band. Birozdan keyin qayta urinib ko'ring.":
         r.status===0?"Tarmoq xatosi. Internetni tekshiring.":"Yozuvni qayta ishlab bo'lmadi. Qayta urinib ko'ring.";
       if(route()==="gapirish") render("sp-rec");
@@ -859,13 +859,14 @@ function spClick(t){
     case "sp-no": spCancel(); SP.ok=false; try{ localStorage.removeItem("nutqlab.voiceok"); }catch(e){} render(); return true;
     case "sp-rec": spStart(); return true;
     case "sp-stop": spStop(); return true;
+    case "sp-tips": SP.tips=!SP.tips; try{ if(SP.tips) localStorage.setItem("nutqlab.voicetips","1"); else localStorage.removeItem("nutqlab.voicetips"); }catch(e){} render("sp-tips"); return true;
     case "sp-next": spCancel(); if(SP.st==="busy") SP.st="idle"; SP.i=(SP.i+1)%spList().length; SP.res=null; SP.note=""; render(SP.ok?"sp-rec":null); return true;
   }
   return false;
 }
 V.gapirish = function(){
   var list=spList(), it=SPEAK[spId()], r=SP.res, canSay=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
-  var h='<div class="head"><span class="sample">Sinov rejimi: talaffuz bo\'yicha maslahatlar taxminiy</span><h1 style="margin-top:10px">Gapirish</h1><p class="lede">Gapni ovoz chiqarib o\'qing. Sun\'iy intellekt eshitganini yozib beradi, dastur esa uni gap bilan so\'zma-so\'z solishtiradi.</p></div>';
+  var h='<div class="head"><span class="sample">Sinov rejimi: so\'zlar tekshiriladi, talaffuz hali emas</span><h1 style="margin-top:10px">Gapirish</h1><p class="lede">Gapni ovoz chiqarib o\'qing. Sun\'iy intellekt eshitganini yozib beradi, dastur esa uni gap bilan so\'zma-so\'z solishtiradi.</p></div>';
   h+='<div class="tabs">'+LV.map(function(l){ return '<button class="btn quiet" data-splv="'+l+'" aria-pressed="'+(SP.level===l)+'">'+l+'</button>'; }).join("")+'</div>';
   h+='<section class="sheet speak"><div class="row" style="justify-content:space-between;color:var(--muted);font-size:14px"><span>'+it.l+' · '+(SP.i%list.length+1)+' / '+list.length+'</span>'+
     '<button class="btn quiet mini" id="sp-marks" aria-pressed="'+SP.marks+'">'+(SP.marks?'Urg\'ularni yashirish':'Urg\'ularni ko\'rsatish')+'</button></div>'+
@@ -899,9 +900,9 @@ V.gapirish = function(){
           return w.ok?'<span class="w">'+esc(w.t)+'</span>':'<span class="w no"><span class="bad">'+esc(w.t)+'</span><small lang="uz">'+(w.miss?'aytilmadi':'eshitildi: «'+esc(w.s)+'»')+'</small></span>';
         }).join(" ")+'</p>';
       if(r.extra&&r.extra.length) h+='<p class="lab">Ortiqcha eshitilgan so\'zlar</p><p class="heard" lang="ru">'+esc(r.extra.join(", "))+'</p>';
-      if(r.tips&&r.tips.length) h+='<p class="lab">Talaffuz bo\'yicha maslahat</p>'+r.tips.map(function(t){ var k=SPTIP[t.code]; return k?'<div class="hint"><p><b>'+(t.word?'«'+esc(t.word)+'» — ':'')+esc(k.name)+'.</b> '+esc(k.text)+'</p></div>':''; }).join("");
+      if(SP.tips&&r.tips&&r.tips.length) h+='<p class="lab">Sun\'iy intellekt maslahati (sinov: ishonchsiz)</p>'+r.tips.map(function(t){ var k=SPTIP[t.code]; return k?'<div class="hint"><p><b>'+(t.word?'«'+esc(t.word)+'» — ':'')+esc(k.name)+'.</b> '+esc(k.text)+'</p></div>':''; }).join("");
     }
-    h+='<p class="key" style="margin-top:14px">Bu sun\'iy intellektning taxmini, aniq o\'lchov emas: u ba\'zan noto\'g\'ri eshitadi yoki xatoni payqamaydi. Shu sababli bu mashq uchun yulduz berilmaydi.</p></div>';
+    h+='<p class="key" style="margin-top:14px">Sun\'iy intellekt qaysi so\'zlarni eshitganini yozadi. Urg\'u va ayrim tovushlardagi xatolarni u ko\'pincha payqamaydi, ba\'zan esa so\'zni noto\'g\'ri eshitadi. Shu sababli bu mashq uchun yulduz berilmaydi. Talaffuz uchun yuqoridagi «E\'tibor bering» izohlarini o\'qing va namunani tinglang.</p></div>';
   }
   if(SP.ok) h+='<div class="row" style="margin-top:18px"><button class="btn quiet mini" id="sp-no">Ovoz yozishga rozilikni bekor qilish</button></div>';
   return h+'</section>';
@@ -972,7 +973,9 @@ V.tekshiruv = function(){
     WORDS.map(function(w){ return '<tr><td class="ru">'+esc(w[0])+'</td><td>'+esc(w[1])+'</td></tr>'; }).join("")+'</table></div></section>';
   h+='<section class="sheet panel wide"><h2>6. Gapirish: o\'qish uchun gaplar</h2><p class="sub">'+SPEAK.length+' ta gap. Urg\'u belgilari to\'g\'rimi, gap darajaga mosmi?</p><div class="scroll"><table class="tbl"><tr><th>№</th><th>Daraja</th><th>Gap (urg\'u bilan)</th><th>E\'tibor</th></tr>'+
     SPEAK.map(function(x,i){ return '<tr><td>'+(i+1)+'</td><td>'+x.l+'</td><td class="ru">'+esc(x.s)+'</td><td>'+esc(x.f.map(function(k){ return SPTIP[k].name; }).join("; "))+'</td></tr>'; }).join("")+'</table></div></section>';
-  h+='<section class="sheet panel wide"><h2>7. Gapirish: talaffuz maslahatlari</h2><p class="sub">Sun\'iy intellekt faqat turini tanlaydi, matnni shu yerdan olamiz. Izohlar to\'g\'ri va tushunarlimi?</p><div class="scroll"><table class="tbl"><tr><th>Tur</th><th>Izoh</th></tr>'+
+  h+='<section class="sheet panel wide"><h2>7. Gapirish: talaffuz maslahatlari</h2><p class="sub">Bu izohlar har bir gap ostidagi «E\'tibor bering» qismida ko\'rinadi. Izohlar to\'g\'ri va tushunarlimi?</p>'+
+    '<div class="hint" style="margin-bottom:14px"><p>Sun\'iy intellekt yozuvni tinglab, shu turlardan birini tanlashi ham mumkin. 2-yanvardagi sinovda uning maslahatlarining yarmiga yaqini noto\'g\'ri chiqdi, noto\'g\'ri urg\'uni esa u umuman payqamadi, shuning uchun talabalarga ular ko\'rsatilmaydi. Quyidagi tugma ularni faqat shu brauzerda yoqadi, o\'zingiz sinab ko\'rishingiz uchun.</p>'+
+    '<div class="row" style="margin-top:10px"><button class="btn quiet mini" id="sp-tips" aria-pressed="'+SP.tips+'">'+(SP.tips?'Sun\'iy intellekt maslahatlari: yoqilgan':'Sun\'iy intellekt maslahatlari: o\'chirilgan')+'</button></div></div><div class="scroll"><table class="tbl"><tr><th>Tur</th><th>Izoh</th></tr>'+
     SPORDER.map(function(k){ return '<tr><td><b>'+esc(SPTIP[k].name)+'</b></td><td>'+esc(SPTIP[k].text)+'</td></tr>'; }).join("")+'</table></div></section>';
   return h;
 };
