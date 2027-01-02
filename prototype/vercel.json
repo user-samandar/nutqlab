@@ -2,7 +2,8 @@
   "functions": {
     "api/generate.js": { "maxDuration": 60 },
     "api/analyze.js": { "maxDuration": 60 },
-    "api/telegram.js": { "maxDuration": 60 }
+    "api/telegram.js": { "maxDuration": 60 },
+    "api/speak.js": { "maxDuration": 60 }
   },
   "crons": [
     { "path": "/api/telegram?cron=1", "schedule": "0 4 * * *" }

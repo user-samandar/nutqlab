@@ -212,6 +212,23 @@ main{padding:40px 48px 80px;max-width:1080px;width:100%;min-width:0}
 .stats span{display:block;color:var(--muted);font-size:14px}
 .stats b{font-family:var(--serif);font-size:22px;font-weight:600}
 
+/* gapirish */
+.btn.mini{padding:6px 10px;font-size:13px}
+.speak{padding:28px;max-width:720px}
+.speak .q{font-family:var(--serif);font-size:27px;line-height:1.5;margin:14px 0 8px}
+.foc{font-size:14px;color:var(--muted)}
+.foc summary{cursor:pointer}
+.foc p{margin-top:8px;color:var(--ink);max-width:62ch}
+.rec{display:inline-flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.rec i{width:11px;height:11px;border-radius:50%;background:currentColor;animation:recdot .8s ease-in-out infinite alternate}
+@keyframes recdot{from{opacity:1}to{opacity:.25}}
+.speak .lab{font-size:13px;color:var(--muted);margin-top:16px}
+.speak .heard{font-family:var(--serif);font-size:19px;margin-top:2px}
+.cmp{font-family:var(--serif);font-size:22px;line-height:1.4;margin-top:6px}
+.cmp .w{display:inline-block;vertical-align:top;margin:0 10px 12px 0}
+.cmp .w small{display:block;font-family:var(--sans);font-size:12px;color:var(--bordo);margin:5px 0 0 3px}
+.speak .hint p{max-width:62ch}
+
 @media (max-width:860px){
   .app{grid-template-columns:1fr}
   .rail{position:sticky;top:0;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 12px;padding:10px 16px;border-right:0;border-bottom:1px solid var(--line);z-index:5;overflow:visible;max-height:100vh}
@@ -226,6 +243,8 @@ main{padding:40px 48px 80px;max-width:1080px;width:100%;min-width:0}
   main{padding:24px 18px 48px}
   .home-grid,.desk,.pass,.card .body{grid-template-columns:1fr}
   .page{padding:22px 20px}
+  .speak{padding:20px 18px}
+  .speak .q{font-size:23px}
   .note{position:static}
   h1{font-size:25px}
   .stats{grid-template-columns:1fr}
@@ -246,6 +265,7 @@ main{padding:40px 48px 80px;max-width:1080px;width:100%;min-width:0}
     <nav class="nav" id="nav" aria-label="Bo'limlar">
       <a href="#home" data-v="home">Bosh sahifa</a>
       <a href="#doktor" data-v="doktor">Nutq doktori</a>
+      <a href="#gapirish" data-v="gapirish">Gapirish</a>
       <a href="#xatolar" data-v="xatolar">Xatolar bazasi</a>
       <a href="#mashqlar" data-v="mashqlar">Mashqlar</a>
       <a href="#uslublar" data-v="uslublar">Uslublar</a>
@@ -514,7 +534,7 @@ V.xatolar = function(){
 V.mashqlar = function(){
   var node=S.node?nodeByKey(S.node):null;
   var h='<div class="head"><span class="sample">Savollar bazasi: 127 ta qoralama gap, muallif tekshiruvidan o\'tmagan</span><h1 style="margin-top:10px">Mashqlar</h1><p class="lede">'+
-    (node?'Bekat: '+esc(node.name)+', '+node.l+'. Kamida 75 foiz to\'g\'ri javob bilan bekat o\'tiladi.':'Erkin mashq: 9 ta savol, besh xil turda. Har bir to\'g\'ri javob uchun bitta yulduz olasiz.')+'</p></div>';
+    (node?'Bekat: '+esc(node.name)+', '+node.l+'. Kamida 75 foiz to\'g\'ri javob bilan bekat o\'tiladi.':'Erkin mashq: 9 ta savol, besh xil turda. Har bir to\'g\'ri javob uchun savol darajasiga qarab 1–4 yulduz olasiz.')+'</p></div>';
   if(!S.session.length) newSession();
   if(S.drill>=S.session.length){
     if(node){
@@ -548,7 +568,7 @@ V.mashqlar = function(){
   }
   h+='<section class="sheet drill"><div class="row" style="justify-content:space-between;color:var(--muted);font-size:14px"><span>'+esc(c.name)+', '+b.l+'</span><span>'+(S.drill+1)+' / '+S.session.length+'</span></div><p class="task">'+KIND[e.t]+' <span style="color:var(--muted);font-weight:400;white-space:nowrap">· ★ +'+starsFor(b,e.t)+'</span></p>'+body;
   if(r){
-    h+='<div class="why"><p><b>'+(r.ok?'To\'g\'ri, +1 yulduz.':'Hali emas.')+'</b> To\'g\'ri gap: <span class="ru">'+esc(good)+'</span></p><p style="margin-top:6px">'+esc(c.rule)+'</p><div class="row" style="margin-top:14px"><button class="btn" id="next">'+(S.drill+1<S.session.length?'Keyingi savol':'Natijani ko\'rish')+'</button></div></div>';
+    h+='<div class="why"><p><b>'+(r.ok?'To\'g\'ri, +'+(r.g||1)+' yulduz.':'Hali emas.')+'</b> To\'g\'ri gap: <span class="ru">'+esc(good)+'</span></p><p style="margin-top:6px">'+esc(c.rule)+'</p><div class="row" style="margin-top:14px"><button class="btn" id="next">'+(S.drill+1<S.session.length?'Keyingi savol':'Natijani ko\'rish')+'</button></div></div>';
   }
   return h+'</section>';
 };
@@ -712,6 +732,181 @@ V.reyting = function(){
   return h+'</section>';
 };
 
+/* ---------- speaking: read a sentence aloud, record it, compare ----------
+   The browser records raw sound, turns it into a small WAV (mono, 16 kHz) and sends it to
+   /api/speak with the sentence's number. Nothing is recorded before the learner agrees, and
+   the recording is not kept in the browser after it is sent. */
+var SP={level:"A1",i:0,st:"idle",res:null,note:"",marks:false,ok:false,tok:0};
+var REC={ctx:null,stream:null,src:null,node:null,chunks:[],n:0,t0:0,timer:null};
+var SP_MAX=12;   /* seconds: the longest sentence takes about half of that */
+try{ SP.ok=localStorage.getItem("nutqlab.voiceok")==="1"; }catch(e){}
+function spList(){ var a=[]; SPEAK.forEach(function(x,i){ if(x.l===SP.level) a.push(i); }); return a; }
+function spId(){ var l=spList(); return l[SP.i%l.length]; }
+function spPlain(s){ return s.replace(/\u0301/g,""); }
+
+/* The device's own Russian voice reads the sentence. Not every device has one. */
+function spSay(){
+  var syn=window.speechSynthesis; if(!syn||!window.SpeechSynthesisUtterance) return;
+  var voices=syn.getVoices()||[], ru=null, i;
+  for(i=0;i<voices.length;i++) if(/^ru/i.test(voices[i].lang)){ ru=voices[i]; break; }
+  if(voices.length && !ru){ SP.note="Qurilmangizda ruscha ovoz topilmadi, shuning uchun namunani eshittirib bo'lmaydi."; render(); return; }
+  var u=new SpeechSynthesisUtterance(spPlain(SPEAK[spId()].s)); u.lang="ru-RU"; if(ru) u.voice=ru; u.rate=0.85;
+  syn.cancel(); syn.speak(u);
+}
+
+function spRelease(){
+  clearInterval(REC.timer); REC.timer=null;
+  try{ if(REC.node){ REC.node.onaudioprocess=null; REC.node.disconnect(); } if(REC.src) REC.src.disconnect(); }catch(e){}
+  if(REC.stream) REC.stream.getTracks().forEach(function(t){ t.stop(); });
+  if(REC.ctx && REC.ctx.close) try{ REC.ctx.close(); }catch(e){}
+  REC.ctx=REC.stream=REC.src=REC.node=null;
+}
+function spCancel(){
+  if(SP.st==="rec"||SP.st==="ask"){ spRelease(); REC.chunks=[]; SP.st="idle"; }
+  if(window.speechSynthesis) try{ window.speechSynthesis.cancel(); }catch(e){}
+}
+function spTick(){
+  var s=Math.floor((Date.now()-REC.t0)/1000), el=document.getElementById("sp-time");
+  if(el) el.textContent="0:"+(s<10?"0":"")+s;
+  if(s>=SP_MAX) spStop();
+}
+function spStart(){
+  var AC=window.AudioContext||window.webkitAudioContext;
+  SP.note=""; SP.res=null;
+  if(window.speechSynthesis) try{ window.speechSynthesis.cancel(); }catch(e){}
+  if(!AC||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    SP.note=window.isSecureContext===false?"Ovoz yozish faqat xavfsiz (https) sahifada ishlaydi.":"Bu brauzerda ovoz yozib bo'lmaydi. Sahifani Chrome yoki Safari brauzerida oching (Telegram ichida emas).";
+    render(); return;
+  }
+  SP.st="ask"; render();
+  var ctx=new AC(); REC.ctx=ctx; if(ctx.resume) try{ ctx.resume(); }catch(e){}
+  navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(stream){
+    if(SP.st!=="ask"||REC.ctx!==ctx){ stream.getTracks().forEach(function(t){ t.stop(); }); return; }   /* the learner left meanwhile */
+    REC.stream=stream; REC.chunks=[]; REC.n=0;
+    var src=ctx.createMediaStreamSource(stream), node=ctx.createScriptProcessor(4096,1,1), mute=ctx.createGain(); mute.gain.value=0;
+    node.onaudioprocess=function(e){ if(SP.st!=="rec") return; var d=e.inputBuffer.getChannelData(0); REC.chunks.push(new Float32Array(d)); REC.n+=d.length; };
+    src.connect(node); node.connect(mute); mute.connect(ctx.destination);   /* silent, but the node only runs when connected */
+    REC.src=src; REC.node=node; REC.t0=Date.now(); SP.st="rec"; render("sp-stop");
+    REC.timer=setInterval(spTick,250);
+  },function(err){
+    spRelease(); SP.st="idle";
+    var n=err&&err.name;
+    SP.note=(n==="NotAllowedError"||n==="SecurityError")?"Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida shu sayt uchun mikrofonga ruxsat bering va qayta urinib ko'ring.":
+      (n==="NotFoundError"||n==="OverconstrainedError")?"Mikrofon topilmadi.":"Mikrofonni ishga tushirib bo'lmadi. Qayta urinib ko'ring.";
+    if(route()==="gapirish") render();
+  });
+}
+/* Raw sound at the device's rate -> mono 16 kHz, silence cut from both ends, quiet recordings made louder. */
+function spPrep(x,rate){
+  var ratio=rate/16000, n=Math.floor(x.length/ratio), y=new Float32Array(n), i,k,a,b,s,peak=0;
+  for(i=0;i<n;i++){ a=Math.floor(i*ratio); b=Math.max(a+1,Math.floor((i+1)*ratio)); s=0; for(k=a;k<b;k++) s+=x[k]||0; y[i]=s/(b-a); }
+  for(i=0;i<n;i++){ s=y[i]<0?-y[i]:y[i]; if(s>peak) peak=s; }
+  if(peak<0.02) return {quiet:true};
+  var th=Math.max(0.01,peak*0.06), first=0, last=n-1;
+  while(first<n && Math.abs(y[first])<th) first++;
+  while(last>first && Math.abs(y[last])<th) last--;
+  first=Math.max(0,first-4000); last=Math.min(n-1,last+4000);
+  var out=y.subarray(first,last+1), g=Math.min(12,peak<0.5?0.9/peak:1);
+  if(g>1) for(i=0;i<out.length;i++) out[i]*=g;
+  return {data:out,sec:out.length/16000};
+}
+function spWav(f){
+  var n=f.length, buf=new ArrayBuffer(44+n*2), v=new DataView(buf), i, s;
+  function w(o,t){ for(var j=0;j<t.length;j++) v.setUint8(o+j,t.charCodeAt(j)); }
+  w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,16000,true); v.setUint32(28,32000,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
+  for(i=0;i<n;i++){ s=Math.max(-1,Math.min(1,f[i])); v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true); }
+  return new Uint8Array(buf);
+}
+function spB64(u){ var s="", i; for(i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
+function spStop(){
+  if(SP.st!=="rec") return;
+  var rate=REC.ctx.sampleRate, chunks=REC.chunks, n=REC.n, all=new Float32Array(n), o=0, id=spId();
+  spRelease(); REC.chunks=[];
+  chunks.forEach(function(c){ all.set(c,o); o+=c.length; });
+  var p=n?spPrep(all,rate):{quiet:true};
+  if(p.quiet||p.sec<0.5){
+    SP.st="idle"; SP.note=p.quiet?"Ovoz eshitilmadi. Mikrofonni tekshiring va balandroq o'qing.":"Yozuv juda qisqa. Gapni oxirigacha o'qing.";
+    render("sp-rec"); return;
+  }
+  SP.st="busy"; var tok=++SP.tok; render();
+  fetch("/api/speak",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:id,audio:spB64(spWav(p.data))})})
+    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,status:r.status,data:j}; },function(){ return {ok:false,status:r.status,data:{}}; }); },function(){ return {ok:false,status:0,data:{}}; })
+    .then(function(r){
+      if(SP.st!=="busy"||SP.tok!==tok) return;   /* the learner moved on */
+      SP.st="idle";
+      if(r.ok && r.data && Array.isArray(r.data.words)) SP.res=r.data;
+      else SP.note=r.status===429?(r.data.error==="daily"?"Bugungi ovozli tekshiruvlar tugadi. Ertaga davom eting.":r.data.error==="daily_you"?"Bugun siz uchun ovozli tekshiruvlar tugadi (kuniga 40 ta). Ertaga davom eting.":"Juda tez. Bir daqiqadan keyin urinib ko'ring."):
+        r.status===503?"Ovozli tekshiruv hozir ulanmagan.":r.status===502?"Model hozir band. Birozdan keyin qayta urinib ko'ring.":
+        r.status===0?"Tarmoq xatosi. Internetni tekshiring.":"Yozuvni qayta ishlab bo'lmadi. Qayta urinib ko'ring.";
+      if(route()==="gapirish") render("sp-rec");
+    });
+}
+function spHidden(){
+  if(SP.st!=="rec"&&SP.st!=="ask") return;
+  spCancel(); SP.note="Sahifa yopilgani uchun yozish to'xtatildi. Yozuv yuborilmadi.";
+  if(route()==="gapirish") render();
+}
+document.addEventListener("visibilitychange",function(){ if(document.hidden) spHidden(); });
+window.addEventListener("pagehide",spHidden);
+if(window.speechSynthesis) try{ window.speechSynthesis.getVoices(); }catch(e){}
+function spClick(t){
+  if(t.dataset.splv){ spCancel(); SP.level=t.dataset.splv; SP.i=0; SP.res=null; SP.note=""; if(SP.st==="busy") SP.st="idle"; render(); return true; }
+  switch(t.id){
+    case "sp-marks": SP.marks=!SP.marks; render("sp-marks"); return true;
+    case "sp-say": spSay(); return true;
+    case "sp-ok": SP.ok=true; try{ localStorage.setItem("nutqlab.voiceok","1"); }catch(e){} render("sp-rec"); return true;
+    case "sp-no": spCancel(); SP.ok=false; try{ localStorage.removeItem("nutqlab.voiceok"); }catch(e){} render(); return true;
+    case "sp-rec": spStart(); return true;
+    case "sp-stop": spStop(); return true;
+    case "sp-next": spCancel(); if(SP.st==="busy") SP.st="idle"; SP.i=(SP.i+1)%spList().length; SP.res=null; SP.note=""; render(SP.ok?"sp-rec":null); return true;
+  }
+  return false;
+}
+V.gapirish = function(){
+  var list=spList(), it=SPEAK[spId()], r=SP.res, canSay=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+  var h='<div class="head"><span class="sample">Sinov rejimi: talaffuz bo\'yicha maslahatlar taxminiy</span><h1 style="margin-top:10px">Gapirish</h1><p class="lede">Gapni ovoz chiqarib o\'qing. Sun\'iy intellekt eshitganini yozib beradi, dastur esa uni gap bilan so\'zma-so\'z solishtiradi.</p></div>';
+  h+='<div class="tabs">'+LV.map(function(l){ return '<button class="btn quiet" data-splv="'+l+'" aria-pressed="'+(SP.level===l)+'">'+l+'</button>'; }).join("")+'</div>';
+  h+='<section class="sheet speak"><div class="row" style="justify-content:space-between;color:var(--muted);font-size:14px"><span>'+it.l+' · '+(SP.i%list.length+1)+' / '+list.length+'</span>'+
+    '<button class="btn quiet mini" id="sp-marks" aria-pressed="'+SP.marks+'">'+(SP.marks?'Urg\'ularni yashirish':'Urg\'ularni ko\'rsatish')+'</button></div>'+
+    '<p class="q" lang="ru">'+esc(SP.marks?it.s:spPlain(it.s))+'</p>'+
+    '<details class="foc"><summary>E\'tibor bering: '+esc(it.f.map(function(k){ return SPTIP[k].name; }).join("; "))+'</summary>'+
+      it.f.map(function(k){ return '<p><b>'+esc(SPTIP[k].name)+'.</b> '+esc(SPTIP[k].text)+'</p>'; }).join("")+'</details>';
+  var ctl=canSay&&SP.st!=="rec"&&SP.st!=="ask"?'<button class="btn quiet" id="sp-say">Namunani tinglash</button>':'';
+  if(SP.ok){
+    if(SP.st==="rec") ctl+='<button class="btn" id="sp-stop"><span class="rec"><i aria-hidden="true"></i>To\'xtatish · <span id="sp-time">0:00</span> / 0:'+SP_MAX+'</span></button>';
+    else if(SP.st==="ask") ctl+='<button class="btn" disabled>Mikrofon so\'ralmoqda…</button>';
+    else if(SP.st==="busy") ctl+='<button class="btn" disabled>Tekshirilmoqda…</button>';
+    else ctl+='<button class="btn" id="sp-rec">'+(r?'Qayta yozish':'Yozishni boshlash')+'</button>';
+  }
+  if(SP.st==="idle"||SP.st==="busy") ctl+='<button class="btn quiet" id="sp-next">Keyingi gap</button>';
+  h+='<div class="row" style="margin-top:18px">'+ctl+'</div>';
+  if(SP.note) h+='<p class="msg" role="alert">'+esc(SP.note)+'</p>';
+  if(!SP.ok){
+    h+='<div class="hint" style="margin-top:18px"><h3>Ovoz yozishdan oldin</h3>'+
+      '<p style="margin-top:8px">Yozuvingiz tekshirish uchun Google Gemini sun\'iy intellekt xizmatiga yuboriladi. NutqLab yozuvni ham, eshitilgan matnni ham saqlamaydi.</p>'+
+      '<p style="margin-top:8px">Bepul tarifda Google yuborilgan yozuvdan o\'z xizmatlarini yaxshilash uchun foydalanishi mumkin, uni Google xodimlari ham tinglashi mumkin. Shuning uchun faqat ekrandagi gapni o\'qing: ism, manzil yoki boshqa shaxsiy ma\'lumot aytmang.</p>'+
+      '<p style="margin-top:8px">Google qoidalariga ko\'ra bu bo\'lim faqat 18 yoshga to\'lganlar uchun. Rozi bo\'lmasangiz, bu bo\'limdan foydalanmang: saytning qolgan qismi ovozsiz ishlaydi.</p>'+
+      '<div class="row" style="margin-top:12px"><button class="btn" id="sp-ok">18 yoshga to\'lganman va roziman</button></div></div>';
+  }
+  if(r){
+    h+='<div class="why" role="status"><h3>Natija</h3>';
+    if(!r.heard) h+='<p style="margin-top:8px">Nutq eshitilmadi. Mikrofonga yaqinroq turib, balandroq o\'qing.</p>';
+    else {
+      h+='<p style="margin-top:8px"><b>'+r.total+'</b> ta so\'zdan <b>'+r.right+'</b> tasi mos keldi.</p>'+
+        '<p class="lab">Sun\'iy intellekt eshitgani</p><p class="heard" lang="ru">'+esc(r.heard)+'</p>'+
+        '<p class="lab">Gap bilan solishtirish</p><p class="cmp" lang="ru">'+r.words.map(function(w){
+          return w.ok?'<span class="w">'+esc(w.t)+'</span>':'<span class="w no"><span class="bad">'+esc(w.t)+'</span><small lang="uz">'+(w.miss?'aytilmadi':'eshitildi: «'+esc(w.s)+'»')+'</small></span>';
+        }).join(" ")+'</p>';
+      if(r.extra&&r.extra.length) h+='<p class="lab">Ortiqcha eshitilgan so\'zlar</p><p class="heard" lang="ru">'+esc(r.extra.join(", "))+'</p>';
+      if(r.tips&&r.tips.length) h+='<p class="lab">Talaffuz bo\'yicha maslahat</p>'+r.tips.map(function(t){ var k=SPTIP[t.code]; return k?'<div class="hint"><p><b>'+(t.word?'«'+esc(t.word)+'» — ':'')+esc(k.name)+'.</b> '+esc(k.text)+'</p></div>':''; }).join("");
+    }
+    h+='<p class="key" style="margin-top:14px">Bu sun\'iy intellektning taxmini, aniq o\'lchov emas: u ba\'zan noto\'g\'ri eshitadi yoki xatoni payqamaydi. Shu sababli bu mashq uchun yulduz berilmaydi.</p></div>';
+  }
+  if(SP.ok) h+='<div class="row" style="margin-top:18px"><button class="btn quiet mini" id="sp-no">Ovoz yozishga rozilikni bekor qilish</button></div>';
+  return h+'</section>';
+};
+
 /* ---------- question generator (review page) ---------- */
 var G={cat:ORDER[0],level:"A2",count:5,theme:"",busy:false,note:"",items:[],rejected:[],stats:null,needCode:false,code:""};
 try{ G.items=JSON.parse(localStorage.getItem("nutqlab.drafts")||"[]"); }catch(e){}
@@ -775,6 +970,10 @@ V.tekshiruv = function(){
     REG.map(function(r){ return '<tr><td>'+esc(r.idea)+'</td><td class="ru">'+esc(r.s[0])+'</td><td class="ru">'+esc(r.s[1])+'</td><td class="ru">'+esc(r.s[2])+'</td></tr>'; }).join("")+'</table></div></section>';
   h+='<section class="sheet panel wide"><h2>5. Kun so\'zlari</h2><p class="sub">Talabalar hayotiga oid so\'zlar va tarjimasi</p><div class="scroll"><table class="tbl"><tr><th>Ruscha</th><th>O\'zbekcha</th></tr>'+
     WORDS.map(function(w){ return '<tr><td class="ru">'+esc(w[0])+'</td><td>'+esc(w[1])+'</td></tr>'; }).join("")+'</table></div></section>';
+  h+='<section class="sheet panel wide"><h2>6. Gapirish: o\'qish uchun gaplar</h2><p class="sub">'+SPEAK.length+' ta gap. Urg\'u belgilari to\'g\'rimi, gap darajaga mosmi?</p><div class="scroll"><table class="tbl"><tr><th>№</th><th>Daraja</th><th>Gap (urg\'u bilan)</th><th>E\'tibor</th></tr>'+
+    SPEAK.map(function(x,i){ return '<tr><td>'+(i+1)+'</td><td>'+x.l+'</td><td class="ru">'+esc(x.s)+'</td><td>'+esc(x.f.map(function(k){ return SPTIP[k].name; }).join("; "))+'</td></tr>'; }).join("")+'</table></div></section>';
+  h+='<section class="sheet panel wide"><h2>7. Gapirish: talaffuz maslahatlari</h2><p class="sub">Sun\'iy intellekt faqat turini tanlaydi, matnni shu yerdan olamiz. Izohlar to\'g\'ri va tushunarlimi?</p><div class="scroll"><table class="tbl"><tr><th>Tur</th><th>Izoh</th></tr>'+
+    SPORDER.map(function(k){ return '<tr><td><b>'+esc(SPTIP[k].name)+'</b></td><td>'+esc(SPTIP[k].text)+'</td></tr>'; }).join("")+'</table></div></section>';
   return h;
 };
 
@@ -812,7 +1011,7 @@ var rail=document.querySelector(".rail"), menuBtn=document.getElementById("menu"
 function setMenu(open){ rail.classList.toggle("open",open); menuBtn.setAttribute("aria-expanded",open?"true":"false"); }
 menuBtn.addEventListener("click",function(){ setMenu(!rail.classList.contains("open")); });
 document.getElementById("nav").addEventListener("click",function(ev){ if(ev.target.closest("a")) setMenu(false); });
-window.addEventListener("hashchange",function(){ setMenu(false); render(); window.scrollTo(0,0); });
+window.addEventListener("hashchange",function(){ setMenu(false); spCancel(); render(); window.scrollTo(0,0); });
 
 view.addEventListener("input",function(ev){
   if(ev.target.id==="txt"){ S.text=ev.target.value; document.getElementById("wc").textContent=words(S.text); }
@@ -836,7 +1035,7 @@ view.addEventListener("submit",function(ev){
 });
 view.addEventListener("click",function(ev){
   var t=ev.target.closest("button"); if(!t) return;
-  if(genClick(t)||acctClick(t)) return;
+  if(genClick(t)||acctClick(t)||spClick(t)) return;
   if(t.id==="check"){ runCheck(); }
   else if(t.id==="reset"){ S.text=SAMPLE; render(); }
   else if(t.id==="edit"){ S.text=corrected(); S.mode="write"; S.errs=[]; S.sel=-1; render("txt"); }

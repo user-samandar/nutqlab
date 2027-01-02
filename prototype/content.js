@@ -123,4 +123,68 @@ var RNAME=["Kundalik","Rasmiy","Ilmiy"];
 var RWHY=["Kundalik uslub: sodda so'zlar, shaxsiy fikr, his-hayajon.","Rasmiy uslub: qolip iboralar (выражаю, оказанную), shaxssiz ohang.","Ilmiy uslub: atamalar, dalilga tayanish (результаты показывают), betaraf ohang."];
 var WORDS=[["расписание","dars jadvali"],["общежитие","yotoqxona"],["зачёт","sinov, zachyot"],["справка","ma'lumotnoma"],["стипендия","stipendiya"],["лекция","ma'ruza"],["преподаватель","o'qituvchi (oliy ta'limda)"],["конспект","qisqa yozuv, konspekt"],["пересдача","qayta topshirish"],["деканат","dekanat"]];
 
-if (typeof module !== "undefined") module.exports = { CATS: CATS, ORDER: ORDER, AI_HINT: AI_HINT, BANK: BANK, REG: REG, RNAME: RNAME, WORDS: WORDS };
+/* ---------- speaking: read-aloud sentences and pronunciation tips ----------
+   A draft, like the rest of the content: to be checked by a Russian teacher.
+   s: the sentence with stress marks (U+0301 after the stressed vowel); without them it is
+   the text the recording is compared with. f: what to listen for. A sentence's id is its
+   place in this list, so add new ones at the end. */
+var SPEAK=[{"l":"A1","s":"Мы живём в го́роде.","f":["y","hard"]},
+{"l":"A1","s":"Э́то мой ста́рший брат.","f":["cluster","hard"]},
+{"l":"A1","s":"Моя́ сестра́ у́чится в шко́ле.","f":["reduction","cluster"]},
+{"l":"A1","s":"Ты лю́бишь сыр и ры́бу?","f":["y","soft"]},
+{"l":"A1","s":"У меня́ есть сын и дочь.","f":["y","soft"]},
+{"l":"A1","s":"Здра́вствуйте, как ва́ши дела́?","f":["cluster","hard"]},
+{"l":"A1","s":"Спаси́бо, всё хорошо́.","f":["reduction","cluster"]},
+{"l":"A1","s":"Ма́ма купи́ла хлеб и молоко́.","f":["devoice","reduction"]},
+{"l":"A1","s":"На столе́ лежи́т но́вая кни́га.","f":["cluster","hard"]},
+{"l":"A1","s":"Мой оте́ц рабо́тает в це́нтре.","f":["ts","reduction"]},
+{"l":"A1","s":"Сего́дня о́чень тёплый день.","f":["soft"]},
+{"l":"A1","s":"Я ещё не зна́ю э́ти слова́.","f":["shch","stress"]},
+{"l":"A2","s":"Вчера́ мы ходи́ли на большо́й ры́нок.","f":["y","cluster"]},
+{"l":"A2","s":"Мой друг живёт в друго́м го́роде.","f":["devoice","reduction"]},
+{"l":"A2","s":"Учи́тель объясня́ет но́вое пра́вило.","f":["soft","reduction"]},
+{"l":"A2","s":"В на́шем го́роде мно́го краси́вых у́лиц.","f":["ts","hard"]},
+{"l":"A2","s":"Ка́ждое у́тро я пью чай с молоко́м.","f":["soft","reduction"]},
+{"l":"A2","s":"Мы встре́тились о́коло университе́та.","f":["cluster","y"]},
+{"l":"A2","s":"Зимо́й здесь ча́сто идёт снег.","f":["soft","devoice"]},
+{"l":"A2","s":"Он звони́т роди́телям ка́ждый ве́чер.","f":["stress","soft"]},
+{"l":"A2","s":"На обе́д мы гото́вим суп и о́вощи.","f":["shch","devoice"]},
+{"l":"A2","s":"Я хочу́ вы́учить ру́сский язы́к.","f":["y","stress"]},
+{"l":"A2","s":"Моя́ ба́бушка живёт в дере́вне.","f":["soft","hard"]},
+{"l":"A2","s":"Э́тот авто́бус идёт до вокза́ла.","f":["reduction","cluster"]},
+{"l":"B1","s":"Я хочу́ поступи́ть в медици́нский университе́т.","f":["ts","cluster"]},
+{"l":"B1","s":"По́сле заня́тий мы обы́чно идём в библиоте́ку.","f":["y","soft"]},
+{"l":"B1","s":"Преподава́тель попроси́л нас прочита́ть э́ту статью́.","f":["soft","reduction"]},
+{"l":"B1","s":"В сле́дующем году́ я бу́ду изуча́ть эконо́мику.","f":["shch","stress"]},
+{"l":"B1","s":"Что́бы хорошо́ говори́ть, ну́жно мно́го практикова́ться.","f":["reduction","y"]},
+{"l":"B1","s":"Мне нра́вится чита́ть кни́ги о путеше́ствиях.","f":["cluster","hard"]},
+{"l":"B1","s":"Е́сли бу́дет хоро́шая пого́да, мы пое́дем в го́ры.","f":["reduction","y"]},
+{"l":"B1","s":"Мой ста́рший брат рабо́тает инжене́ром на заво́де.","f":["hard","reduction"]},
+{"l":"B1","s":"Я счита́ю, что э́то о́чень интере́сная профе́ссия.","f":["shch","soft"]},
+{"l":"B1","s":"Мы до́лго жда́ли авто́бус на остано́вке.","f":["cluster","reduction"]},
+{"l":"B1","s":"Она́ всегда́ отвеча́ет на вопро́сы преподава́теля.","f":["cluster","y"]},
+{"l":"B1","s":"В выходны́е мы е́здили к ро́дственникам в Самарка́нд.","f":["y","cluster"]}];
+var SPORDER=["stress", "y", "soft", "hard", "shch", "ts", "cluster", "reduction", "devoice", "fluency"];
+var SPTIP={"stress":{"name":"Urg'u","text":"O'zbek tilida urg'u odatda oxirgi bo'g'inga tushadi. Rus tilida esa har bir so'zning o'z urg'usi bor va u ma'noni ham o'zgartirishi mumkin: за́мок (qasr) va замо́к (qulf). «Urg'ularni ko'rsatish» tugmasini bosing va namunani tinglang."},
+"y":{"name":"«ы» tovushi","text":"«ы» — «и» emas: tilni orqaga torting. O'zbekcha «qiz», «g'isht» so'zlaridagi «i» ga o'xshaydi. Solishtiring: был — бил, мы́ло — ми́ло."},
+"soft":{"name":"Yumshoq undosh","text":"«ь» belgisidan oldingi va е, ё, и, ю, я harflaridan oldingi undosh yumshoq aytiladi: tilning o'rta qismi tanglayga ko'tariladi. Solishtiring: брат (aka) — брать (olmoq), у́гол (burchak) — у́голь (ko'mir)."},
+"hard":{"name":"Doim qattiq: ж, ш, ц","text":"ж, ш va ц har doim qattiq aytiladi. «жи», «ши» deb yozilsa ham [жы], [шы] deb o'qiladi: жить — [жыть], маши́на — [машы́на], цирк — [цырк]."},
+"shch":{"name":"«щ» tovushi","text":"«щ» — uzun va yumshoq «ш». Oddiy «ш» bilan almashtirmang: ещё, о́вощи, пло́щадь. «сч» ham ko'pincha shunday o'qiladi: счита́ть — [щита́ть]."},
+"ts":{"name":"«ц» tovushi","text":"«ц» — «т» va «с» ning bir tovush bo'lib qo'shilishi. «с» deb aytmang: центр, оте́ц, у́лица. «-тся» va «-ться» qo'shimchalari ham shunday o'qiladi: у́чится — [у́чицца]."},
+"cluster":{"name":"Yonma-yon undoshlar","text":"Yonma-yon kelgan undoshlar orasiga yoki so'z boshiga unli qo'shmang: стол — «истол» yoki «устол» emas, кни́га — «кинига» emas, шко́ла — «ишкола» emas. Avval sekin ayting, undoshlarni ajratmang."},
+"reduction":{"name":"Urg'usiz «о» va «е»","text":"Urg'u tushmagan «о» [а] ga yaqin aytiladi: молоко́ — [малако́], хорошо́ — [харашо́]. Urg'usiz «е» esa [и] ga yaqin: сестра́ — [систра́]. Har bir harfni yozilganidek o'qimang."},
+"devoice":{"name":"So'z oxiridagi jarangli undosh","text":"So'z oxirida б, в, г, д, ж, з jarangsiz aytiladi: хлеб — [хлеп], друг — [друк], го́род — [го́рат], нож — [нош]."},
+"fluency":{"name":"Ravonlik","text":"Gapni so'zma-so'z to'xtab emas, bir tekis o'qishga harakat qiling. Avval sekin o'qing, keyin bir necha marta tezroq takrorlang."}};
+/* What each tip means, in English, for the model. */
+var SP_HINT={"stress":"word stress clearly placed on the wrong syllable",
+"y":"the vowel ы pronounced like и (for example мы sounding like ми)",
+"soft":"a soft (palatalised) consonant pronounced hard, or a soft sign ignored (for example мать sounding like мат)",
+"hard":"ж, ш or ц pronounced soft",
+"shch":"щ pronounced as a plain short ш",
+"ts":"ц pronounced as с",
+"cluster":"an extra vowel added before or inside a consonant cluster (for example стол as истол, книга as кинига)",
+"reduction":"unstressed о pronounced as a full [o], spelling-style, instead of being reduced",
+"devoice":"a voiced consonant at the end of a word pronounced voiced (for example хлеб ending in [b])",
+"fluency":"halting delivery: long pauses between words, restarts, or syllable-by-syllable reading"};
+
+if (typeof module !== "undefined") module.exports = { CATS: CATS, ORDER: ORDER, AI_HINT: AI_HINT, BANK: BANK, REG: REG, RNAME: RNAME, WORDS: WORDS, SPEAK: SPEAK, SPORDER: SPORDER, SPTIP: SPTIP, SP_HINT: SP_HINT };

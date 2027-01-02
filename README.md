@@ -15,8 +15,10 @@ the project's author, Rayhona. Software by Samandar Karimov (Alpaca Lab).
 | Site (`prototype/index.html`) | Learning path (48 stops, five question types), Nutq doktori, error cards, registers lab, progress passport with printing, author review page |
 | Content (`prototype/content.js`) | 15 error categories and 127 sentences, all drafts awaiting the author's review |
 | AI check (`prototype/api/analyze.js`) | Written and tested with a stand-in provider; live once the three `LLM_*` settings are added in Vercel |
-| Sign-in and saved progress | Not built yet |
-| Telegram bot, teacher view, Russian interface | Not built yet |
+| Sign-in and saved progress | Built 27 Dec: see "Accounts, leaderboard and the Telegram bot" below |
+| Telegram bot | Built 27 Dec |
+| Speaking (read aloud) | Built 2 Jan 2027 as a trial: see "Speaking" below |
+| Teacher view, Russian interface | Not built yet |
 
 Without the `LLM_*` settings the site uses a small demo rule list and labels the
 result as a demo. The pilot and research pages show invented sample numbers,
@@ -39,3 +41,28 @@ not results.
 - Tests outside the repo run them against an in-memory store.
 
 Stars are counted in the browser, so the leaderboard is for motivation, not for grading.
+
+## Speaking: read aloud (2 Jan 2027, trial)
+
+- Page "Gapirish" in `prototype/index.html`: the learner reads one of 36 sentences (A1, A2, B1),
+  the browser records up to 12 seconds, and the page shows what the AI heard, which words
+  differ from the sentence, and at most two pronunciation tips.
+- `prototype/api/speak.js`: the model only writes down what it hears and picks tips from a
+  fixed list; it is not told the sentence. The word-by-word comparison is done in code.
+- `prototype/content.js`: `SPEAK` (sentences with stress marks), `SPTIP` (tip texts in Uzbek),
+  `SP_HINT` (what each tip means, for the model). All drafts awaiting the author's review;
+  they are listed on the review page.
+- No stars for this exercise: a general model's ear is an impression, not a measurement.
+
+A voice is personal data, so:
+
+- The page asks for consent before the first recording and says where the recording goes.
+- The recording and the transcript are not stored or logged by this site, and the page does
+  not keep them after the answer arrives. Leaving the page or hiding the tab drops a recording.
+- The recording goes to the AI provider. Google's terms for the Gemini API say that on the
+  unpaid tier content may be used to improve its products and read by reviewers, that
+  personal information should not be sent to the unpaid tier, and that the API is for
+  adults (18+). Before inviting learners, turn billing on for the Google project (paid tier)
+  and update the consent text, or keep the page off with `SPEAK=off`.
+- Limits: 6 recordings a minute and 40 a day for one address, `SPEAK_DAILY` (default 200)
+  for the whole site.
